@@ -50,6 +50,9 @@ cd viz/web && npm run dev
 viz/render/render_all.sh
 ```
 
+Rendered videos (all six below) are attached to the [viz-v1 release](https://github.com/minedmap/dquest-brain/releases/tag/viz-v1):
+`gh release download viz-v1 -D viz/render/out`.
+
 | Video | Command (inside `render_all.sh`) | Content |
 |---|---|---|
 | `brain_only.mp4` | `cd viz/render && npm run render` | sugar_n30 trial 0, 1 s at 0.1× (10 s), cinematic camera |
