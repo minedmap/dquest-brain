@@ -9,6 +9,8 @@ plus cross-species comparisons (larva, worm).
 - `analyze_exp02.py`, `report_exp0*.py` — analysis and report generation
 - `gpu_sim.py` — runs experiments on your own NVIDIA GPU (brian2cuda)
 - `report/` — generated HTML/PDF reports and figures
+- `viz/` — 3D connectome viewer, embodied NeuroMechFly body, video renders (see `viz/README.md`;
+  videos in the [viz-v1 release](https://github.com/minedmap/dquest-brain/releases/tag/viz-v1))
 
 ## Setup
 
