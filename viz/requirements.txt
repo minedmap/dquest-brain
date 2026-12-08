@@ -1,0 +1,6 @@
+# extra packages for viz/prepare_assets.py, viz/export_activity.py, viz/embodied/*.py (main-venv tools), viz/live/server.py and
+# viz/embodied/validate_lif.py, installed into the main .venv (Python 3.14) on top of ../requirements.txt
+trimesh==5.2.2
+fast-simplification==0.2.0
+tabulate==0.10.0
+websockets==17.4

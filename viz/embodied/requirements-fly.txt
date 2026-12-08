@@ -1,0 +1,5 @@
+# .venv-fly (Python 3.12): NeuroMechFly v2 body. flygym_demo (CPG, preprogrammed steps) is only in the source
+# release, so install flygym from the v2.1.1 tag instead of the PyPI wheel.
+flygym @ https://github.com/NeLy-EPFL/flygym/archive/refs/tags/v2.1.1.tar.gz
+pandas
+pyarrow

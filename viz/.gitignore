@@ -1,0 +1,9 @@
+# generated / downloaded data and build outputs (regenerate with the commands in viz/README.md)
+data/
+web/node_modules/
+web/dist/
+web/public/data/
+render/node_modules/
+render/out/
+embodied/out/
+__pycache__/
