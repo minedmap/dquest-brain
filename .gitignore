@@ -4,3 +4,4 @@ __pycache__/
 # large simulation outputs and third-party datasets (regenerable / downloadable)
 results/
 species/
+build/

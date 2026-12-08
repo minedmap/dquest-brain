@@ -7,7 +7,7 @@ plus cross-species comparisons (larva, worm).
 ## Layout
 - `exp01_sugar.py`, `persist_sim.py`, `species_sim.py` — simulations
 - `analyze_exp02.py`, `report_exp0*.py` — analysis and report generation
-- `colab_*.sh` / `colab_*worker.py` — batch dispatch of runs to Colab VMs
+- `gpu_sim.py` — runs experiments on your own NVIDIA GPU (brian2cuda)
 - `report/` — generated HTML/PDF reports and figures
 
 ## Setup
@@ -56,7 +56,27 @@ The worm connectome (Cook et al. 2019) ships with the `cect` package.
 | `report_exp01.py` … `report_exp05.py` | Build figures and HTML reports in `report/` from `results/` | `.venv/bin/python report_exp0N.py` |
 | `watchdog.sh`, `memguard.sh` | Kill simulations when available memory drops below 2 GB; log to `results/memguard.log` | `./watchdog.sh &` |
 
-### Running on Colab (optional)
-`colab_*.sh` dispatch runs to Google Colab VMs. Each worker clones the model and installs `brian2` on the VM by itself.
-They need a `colab-acct` command-line tool on your `PATH` (or at `~/.local/bin/colab-acct`), which is **not** included
-in this repository; without it, run the simulations locally as shown above.
+### Running on your GPU (optional)
+`gpu_sim.py` runs the same experiments on a local NVIDIA GPU with [brian2cuda](https://github.com/brian-team/brian2cuda).
+It compiles the network once and then reruns the compiled program for each trial.
+
+Extra requirements: an NVIDIA GPU, the CUDA toolkit (`nvcc` on `PATH`) and a C++ compiler.
+brian2cuda pins `brian2==2.10.1`, so use a separate environment:
+```bash
+python3.14 -m venv .venv-gpu
+.venv-gpu/bin/pip install -r requirements-gpu.txt
+```
+
+Examples (`SUGAR` = comma-separated FlyWire IDs, e.g. the `sugar=[...]` list in `exp01_sugar.py`):
+```bash
+SUGAR=$(grep -oE '7205759[0-9]+' exp01_sugar.py | head -21 | paste -sd,)
+
+# constant stimulus for 1 s, 30 trials (like model.run_exp)
+.venv-gpu/bin/python gpu_sim.py sugar_gpu --ids1 $SUGAR --rate1 150 --n-run 30
+
+# persistence: stimulus on for 500 ms, record until 1000 ms, rewired connectome
+.venv-gpu/bin/python gpu_sim.py persist_rw1 --ids1 $SUGAR --rate1 200 --t-on 500 --t-total 1000 --rewire-seed 1 --n-run 10
+```
+Options: `--ids2/--rate2` (second input group), `--unsigned` (all synapses excitatory), `--out` (default `results/`).
+Results go to `results/<exp_name>.parquet` in the same format as the CPU scripts; build files go to `build/` (git-ignored).
+Without a GPU, add `--device cpp` to run the same code on the CPU.

@@ -1,0 +1,7 @@
+# GPU environment for gpu_sim.py (brian2cuda pins brian2==2.10.1, so keep it separate from requirements.txt)
+# Also needs an NVIDIA GPU, the CUDA toolkit (nvcc) and a C++ compiler.
+brian2cuda==1.0b1
+brian2==2.10.1
+numpy==2.3.5
+pandas==3.1.0
+pyarrow==26.0.0

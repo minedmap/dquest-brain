@@ -3,11 +3,11 @@ argv: exp_name rewire_seed(0=real connectome) n_run rate_hz t_on_ms t_total_ms i
 Rewire = shuffle postsynaptic targets across all synapses (keeps every neuron's in/out degree,
 and weights/signs stay with the presynaptic neuron -> Dale's law kept).
 Writes <outdir>/<exp_name>.parquet (t, trial, flywire_id, exp_name)
-Works locally (cwd = model dir) and on Colab (/content/Drosophila_brain_model).
+For GPU runs use gpu_sim.py (same protocol).
 """
 import os, sys, time
-D = '/content/Drosophila_brain_model' if os.path.exists('/content') else os.path.expanduser('~/dquest-brain/Drosophila_brain_model')
-OUTDIR = '/content/out' if os.path.exists('/content') else os.path.expanduser('~/dquest-brain/results')
+D = os.path.expanduser('~/dquest-brain/Drosophila_brain_model')
+OUTDIR = os.path.expanduser('~/dquest-brain/results')
 os.chdir(D); sys.path.insert(0, D)
 import numpy as np, pandas as pd
 from joblib import Parallel, delayed
