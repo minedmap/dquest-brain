@@ -1,0 +1,9 @@
+# Tested with Python 3.14.9 (linux-arm64)
+brian2==2.11.0
+numpy==2.3.5
+pandas==3.1.0
+scipy==1.18.1
+matplotlib==3.11.2
+pyarrow==26.0.0
+joblib==1.6.0
+cect==0.3.5
