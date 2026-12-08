@@ -1,0 +1,38 @@
+{
+ "note": "foreleg antennal-grooming poses from grooming_ik.py (IK on NeuroMechFly); scripted motor program gated by aDN1/aDN2 - simplified approximation",
+ "sweep_hz": 6.0,
+ "poses": {
+  "up": {
+   "c_thorax-lf_coxa-yaw": 0.31350003171956714,
+   "c_thorax-lf_coxa-pitch": -0.892232259908938,
+   "c_thorax-lf_coxa-roll": 0.8236159332880227,
+   "lf_coxa-lf_trochanterfemur-pitch": -1.8460767087077121,
+   "lf_coxa-lf_trochanterfemur-roll": 1.1820539099913747,
+   "lf_trochanterfemur-lf_tibia-pitch": 1.7158379749291446,
+   "lf_tibia-lf_tarsus1-pitch": 1.797319588229028,
+   "c_thorax-rf_coxa-yaw": 0.3137041652241328,
+   "c_thorax-rf_coxa-pitch": -0.8919990305138534,
+   "c_thorax-rf_coxa-roll": 0.823766899946474,
+   "rf_coxa-rf_trochanterfemur-pitch": -1.8459992890140355,
+   "rf_coxa-rf_trochanterfemur-roll": 1.1824845561990514,
+   "rf_trochanterfemur-rf_tibia-pitch": 1.7156894364824375,
+   "rf_tibia-rf_tarsus1-pitch": 1.7973234468040291
+  },
+  "down": {
+   "c_thorax-lf_coxa-yaw": 0.3891530760102121,
+   "c_thorax-lf_coxa-pitch": -0.6191348923686425,
+   "c_thorax-lf_coxa-roll": 0.7828747016664326,
+   "lf_coxa-lf_trochanterfemur-pitch": -1.9978823366702263,
+   "lf_coxa-lf_trochanterfemur-roll": 1.1244902256555624,
+   "lf_trochanterfemur-lf_tibia-pitch": 1.8463992900062725,
+   "lf_tibia-lf_tarsus1-pitch": 1.5210518621632978,
+   "c_thorax-rf_coxa-yaw": 0.3891530760102121,
+   "c_thorax-rf_coxa-pitch": -0.6191348923686425,
+   "c_thorax-rf_coxa-roll": 0.7828747016664326,
+   "rf_coxa-rf_trochanterfemur-pitch": -1.9978823366702263,
+   "rf_coxa-rf_trochanterfemur-roll": 1.1244902256555624,
+   "rf_trochanterfemur-rf_tibia-pitch": 1.8463992900062725,
+   "rf_tibia-rf_tarsus1-pitch": 1.5210518621632978
+  }
+ }
+}

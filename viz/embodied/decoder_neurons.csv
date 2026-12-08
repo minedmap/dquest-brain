@@ -1,0 +1,16 @@
+channel,literature,flywire_cell_type,hemibrain_type,side,root_783,root_630,reference,in_model,model_index,rate_sugar_n30_Hz,rate_bitter_n30_Hz,rate_persist_real_Hz,rate_unsigned_r0_Hz,rate_JON_all_220_Hz
+proboscis,MN9,CB0701,,right,720575940660219265,720575940660219265,Shiu et al. 2024 (root ID given there; FlyWire type of that neuron shown),True,127193,84.1,0.0,47.8,225.0,0.0
+walk_forward,P9 (DNp09),DNp09,DNp09,left,720575940635872101,720575940635872101,Bidaye et al. 2020 (P9 drives forward walking with ipsilateral turning),True,110024,0.0,0.0,0.0,215.0,0.0
+walk_forward,P9 (DNp09),DNp09,DNp09,right,720575940627652358,720575940627652358,Bidaye et al. 2020 (P9 drives forward walking with ipsilateral turning),True,78448,0.0,0.0,0.0,231.0,0.0
+walk_backward,MDN (moonwalker DN),MDN,MDN,left,720575940631082808,720575940631082808,Bidaye et al. 2014; Sen et al. 2017,True,95270,0.0,0.0,0.0,202.0,0.0
+walk_backward,MDN (moonwalker DN),MDN,MDN,left,720575940616026939,720575940616026939,Bidaye et al. 2014; Sen et al. 2017,True,24395,0.0,0.0,0.0,202.0,0.0
+walk_backward,MDN (moonwalker DN),MDN,MDN,right,720575940610236514,720575940610236514,Bidaye et al. 2014; Sen et al. 2017,True,8316,0.0,0.0,0.0,207.0,0.0
+walk_backward,MDN (moonwalker DN),MDN,MDN,right,720575940640331472,720575940640331472,Bidaye et al. 2014; Sen et al. 2017,True,119320,0.0,0.0,0.0,196.0,0.0
+turn,DNa01,DNa01,VES006,left,720575940627787609,720575940623860202,Rayshubskiy et al. 2020; Yang et al. 2023 (steering),True,59859,0.0,0.0,0.0,231.0,0.0
+turn,DNa01,DNa01,VES006,right,720575940644438551,720575940644438551,Rayshubskiy et al. 2020; Yang et al. 2023 (steering),True,122751,0.0,0.0,0.0,233.0,12.7
+turn,DNa02,DNa02,DNa02,left,720575940629327659,720575940629327659,Rayshubskiy et al. 2020 (large rapid turns),True,86835,0.0,0.0,0.0,257.0,1.3
+turn,DNa02,DNa02,DNa02,right,720575940604737708,720575940604737708,Rayshubskiy et al. 2020 (large rapid turns),True,978,0.0,0.0,0.0,257.0,22.3
+groom,aDN1 (antennal grooming DN),DNg62,,left,720575940624319124,720575940624319124,Hampel et al. 2015; FlyWire ID from Shiu et al. 2024 figures.ipynb,True,62156,0.0,0.0,0.0,154.0,0.0
+groom,aDN1 (antennal grooming DN),DNg62,,right,720575940616185531,720575940616185531,Hampel et al. 2015; FlyWire ID from Shiu et al. 2024 figures.ipynb,True,24975,0.0,0.0,0.0,165.0,37.7
+groom,aDN2 (antennal grooming DN),DNge078,,left,720575940636308075,720575940624220925,Hampel et al. 2015; FlyWire ID from Shiu et al. 2024 figures.ipynb,True,61724,0.0,0.0,0.0,137.0,0.0
+groom,aDN2 (antennal grooming DN),DNge078,,right,720575940629806974,720575940629806974,Hampel et al. 2015; FlyWire ID from Shiu et al. 2024 figures.ipynb,True,88939,0.0,0.0,0.0,154.0,38.0

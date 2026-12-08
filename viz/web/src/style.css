@@ -1,0 +1,53 @@
+:root { color-scheme: dark; --fg: #dbe4f3; --dim: #8b97ab; --panel: rgba(8, 10, 16, 0.72); }
+html, body { margin: 0; height: 100%; background: #020306; overflow: hidden; color: var(--fg);
+  font: 12px/1.35 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+#app, #app > canvas { position: fixed; inset: 0; }
+
+#overlay { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+#overlay > * { pointer-events: auto; }
+.panel { background: var(--panel); border: 1px solid rgba(140, 160, 200, 0.14); border-radius: 6px; padding: 8px 10px;
+  backdrop-filter: blur(3px); }
+#hud { position: absolute; top: 12px; left: 12px; min-width: 250px; pointer-events: none; }
+#hud .title { font-weight: 600; letter-spacing: 0.02em; }
+#hud .sub { color: var(--dim); font-size: 11px; margin: 2px 0 6px; max-width: 330px; }
+#hud .row { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
+#hud .row span { color: var(--dim); }
+#hud b.on { color: #fde047; }
+#hud b.hot { color: #ff6b5e; }
+.small { font-size: 11px; }
+.warn { color: #fbbf24; }
+#rasterBox { position: absolute; left: 12px; bottom: 58px; pointer-events: none; }
+#rasterBox canvas { border-radius: 6px; border: 1px solid rgba(140, 160, 200, 0.14); display: block; }
+#legend { position: absolute; right: 12px; bottom: 58px; pointer-events: none; font-size: 11px; }
+#legend div { display: flex; align-items: center; gap: 6px; color: var(--dim); }
+#legend i, .nlabel i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+#transport { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 10px; align-items: center; padding: 6px 10px; }
+#transport button, #transport select { background: #111827; color: var(--fg); border: 1px solid #2a3446; border-radius: 4px;
+  padding: 3px 8px; font: inherit; cursor: pointer; }
+#transport button:hover { border-color: #4b5d7d; }
+#scrub { flex: 1; accent-color: #fde047; }
+#tlabel { font-variant-numeric: tabular-nums; color: var(--dim); min-width: 92px; text-align: right; }
+.views { display: flex; gap: 4px; }
+#pick { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); max-width: 520px; }
+#loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+.nlabel { color: #f2f5fb; font-size: 11px; white-space: nowrap; text-shadow: 0 0 4px #000, 0 0 2px #000; display: flex;
+  align-items: center; gap: 5px; pointer-events: none; padding-left: 10px; }
+.nlabel em { color: var(--dim); font-style: normal; }
+.lil-gui.root { position: fixed; top: 12px; right: 12px; z-index: 4; }
+/* render mode: no transport/gui, HUD scaled for 1080p */
+body.render #transport, body.render #pick, body.render #hud .fpsrow { display: none; }
+body.render #hud { font-size: 15px; min-width: 330px; }
+body.render #hud .sub { font-size: 13px; max-width: 440px; }
+body.render #rasterBox { bottom: 16px; }
+body.render #legend { bottom: 16px; font-size: 13px; }
+body.render .nlabel { font-size: 14px; }
+body.nohud #hud, body.nohud #rasterBox, body.nohud #legend { display: none; }
+/* labels: collision-avoided, semi-opaque backgrounds, leader lines */
+#labels { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+#labels svg.leaders { position: absolute; inset: 0; overflow: visible; }
+#labels svg.leaders line { stroke-width: 1; opacity: 0.75; }
+#labels .nlabel { position: absolute; left: 0; top: 0; background: rgba(6, 8, 14, 0.78); border: 1px solid rgba(150, 165, 200, 0.22);
+  border-radius: 4px; padding: 1px 6px; text-shadow: none; }
+#hud .ptitle { font-size: 20px; font-weight: 700; letter-spacing: 0.04em; color: #fde68a; margin-bottom: 4px; }
+body.render #hud .ptitle { font-size: 24px; }
