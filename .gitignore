@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+# large simulation outputs and third-party datasets (regenerable / downloadable)
+results/
+species/
