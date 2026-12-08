@@ -14,4 +14,8 @@ plus cross-species comparisons (larva, worm).
 ```bash
 git clone --recurse-submodules https://github.com/minedmap/dquest-brain.git
 ```
-`results/` and `species/` (simulation outputs and downloaded datasets) are not tracked; rerun the scripts to regenerate them.
+`results/` and `species/` (simulation outputs and connectome datasets) are not tracked in git. Download them from the
+[data-v1 release](https://github.com/minedmap/dquest-brain/releases/tag/data-v1) and unzip in the repo root:
+```bash
+gh release download data-v1 && unzip results.zip && unzip species.zip
+```
