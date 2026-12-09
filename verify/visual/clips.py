@@ -254,7 +254,7 @@ def make_clip(hid: str, clip: dict, run_dir: Path, watchdog=None) -> dict:
     off0 = max(s[3] for s in panels[0]['stims'])
     kf = keyframes(out, clip['name'], run_dir, [on0 * 0.5, on0 + 150, (on0 + off0) / 2, min(off0 + 100, panels[0]['t_total'] - 5)],
                    clip['speed'])
-    for p in panels:   # keep the clip, drop the PNG sequences
-        shutil.rmtree(p['frames'], ignore_errors=True)
+    for p in panels:   # keep the composite clip, drop the PNG sequences and intermediate panel videos
+        shutil.rmtree(Path(p['video']).parent, ignore_errors=True)
     return dict(name=clip['name'], path=str(out.relative_to(run_dir)), layout=clip['layout'], checks=checks,
                 keyframes=kf, passed=all(c['passed'] for c in checks), panels=[p['exp'] for p in panels])

@@ -55,7 +55,10 @@ def annotations() -> pd.DataFrame:
     df = df.merge(a6[['root_id', 'super_class', 'cell_class', 'cell_sub_class', 'cell_type', 'hemibrain_type', 'side',
                       'top_nt']].rename(columns={'root_id': 'root_630', 'cell_type': 'type_630'}), on='root_630', how='left')
     df = df.merge(a7[['root_630', 'root_id', 'cell_type', 'cell_sub_class']].rename(
-        columns={'root_id': 'root_783', 'cell_type': 'type_783', 'cell_sub_class': 'sub_class_783'}), on='root_630', how='left')
+        columns={'root_id': 'root_783', 'cell_type': 'type_783', 'cell_sub_class': 'sub_class_783'}).astype({'root_783': object}),
+        on='root_630', how='left')
+    # exact nullable integer: a float64 column (NaN for unmatched neurons) would corrupt the 18-digit IDs
+    df['root_783'] = pd.array([None if pd.isna(x) else int(x) for x in df['root_783']], dtype='Int64')
     return df.set_index('idx')
 
 

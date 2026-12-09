@@ -138,7 +138,8 @@ def h4(m: dict, D: Path) -> list:
     R = pd.DataFrame(m['rows'])
     fig, ax = plt.subplots(1, 3, figsize=(12, 3.6))
     for a, col, name in [(ax[0], 'persist_ms', '자극 종료 후 지속 시간 (ms)'), (ax[1], 'norm_post', '정규화 잔류')]:
-        a.boxplot([R[R.cond == 'real'][col], R[R.cond != 'real'][col]], labels=['실제', f'재배선 ({m["n_seeds"]} seeds)'])
+        a.boxplot([R[R.cond == 'real'][col], R[R.cond != 'real'][col]])
+        a.set_xticks([1, 2]); a.set_xticklabels(['실제', f'재배선 ({m["n_seeds"]} seeds)'])
         a.set_title(name)
     ps = m['per_seed']
     ks = sorted(ps, key=lambda c: int(c[2:]))

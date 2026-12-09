@@ -18,7 +18,7 @@ img{width:100%;border:1px solid #ddd;border-radius:6px}.box{background:#eef4fb;b
 .warn{background:#fdf2e9;border-left:4px solid #d68910;padding:10px 14px;border-radius:4px}
 .ok{color:#2a9d3a;font-weight:bold}.no{color:#c0392b;font-weight:bold}.mid{color:#d68910;font-weight:bold}
 table{border-collapse:collapse;width:100%;font-size:.8em;text-align:center;margin:.5em 0}td,th{border:1px solid #ddd;padding:4px}th{background:#f3f3f3}
-.cap{font-size:.9em;color:#555}.fig{break-inside:avoid}thead{display:table-header-group}tr{break-inside:avoid}
+.cap{font-size:.9em;color:#555}td.r{white-space:nowrap;min-width:3.2em}.fig{break-inside:avoid}thead{display:table-header-group}tr{break-inside:avoid}
 .kf{display:grid;grid-template-columns:1fr 1fr;gap:6px}.kf div{font-size:.8em;color:#555}code{font-size:.85em}
 td.l{text-align:left}"""
 
@@ -54,7 +54,7 @@ def crit_table(C) -> str:
     rows = ''.join(
         f'<tr><td>{c["id"]}</td><td class="l">{html.escape(c["desc_ko"])}</td><td>{html.escape(c["metric"])} {c["op"]} '
         f'{fmt(c["value"]) if c["value"] is not None else ""}</td><td>{fmt(c["observed"]) if not isinstance(c["observed"], dict) else "(표 참조)"}</td>'
-        f'<td>{"" if c["passed"] is None else ("<span class=ok>✓</span>" if c["passed"] else "<span class=no>✗</span>")}</td></tr>'
+        f'<td class="r">{"" if c["passed"] is None else ("<span class=ok>✓</span>" if c["passed"] else "<span class=no>✗</span>")}</td></tr>'
         for c in C)
     return f'<table><thead><tr><th>ID</th><th>사전 등록 기준</th><th>조건</th><th>관측값</th><th>통과</th></tr></thead>{rows}</table>'
 
@@ -98,7 +98,7 @@ def gate_rows(G: dict) -> str:
             det = f'{len(v["files"])}개 파일 md5 기록 (부록)'
         elif k == 'environment':
             det = f'git {v["git_sha"][:12]}, Python {v["python"]}, {v["cpu"]} × {v["n_cpu"]}'
-        out += f'<tr><td>{k}</td><td>{"<span class=ok>통과</span>" if v.get("passed") else "<span class=no>실패</span>"}</td><td class="l">{html.escape(det)}</td></tr>'
+        out += f'<tr><td>{k}</td><td class="r">{"<span class=ok>통과</span>" if v.get("passed") else "<span class=no>실패</span>"}</td><td class="l">{html.escape(det)}</td></tr>'
     return f'<table><thead><tr><th>게이트</th><th>결과</th><th>내용</th></tr></thead>{out}</table>'
 
 
@@ -113,7 +113,7 @@ def clip_section(V: dict, hid: str, D: Path) -> str:
         rows = ''
         for ch in c['checks']:
             d = {k: v for k, v in ch.items() if k not in ('check', 'passed', 'samples', 'first_mismatches', 'panel', 'page_errors')}
-            rows += (f'<tr><td>{ch["check"]}</td><td>{html.escape(str(ch.get("panel", "합성")))}</td><td>{"<span class=ok>통과</span>" if ch["passed"] else "<span class=no>실패</span>"}</td>'
+            rows += (f'<tr><td>{ch["check"]}</td><td>{html.escape(str(ch.get("panel", "합성")))}</td><td class="r">{"<span class=ok>통과</span>" if ch["passed"] else "<span class=no>실패</span>"}</td>'
                      f'<td class="l">{html.escape(", ".join(f"{k}={fmt(v)}" for k, v in d.items()))}</td></tr>')
         kfs = ''.join(f'<div>{img(D / k["path"])}t = {k["t_ms"]:.0f} ms</div>' for k in c.get('keyframes', []))
         out += (f'<h3>영상 증거: <code>{c["path"]}</code></h3><p class="cap">링크: <a href="{c["path"]}">{c["path"]}</a> '
@@ -270,9 +270,18 @@ def key_metrics(hid, m) -> str:
         extra = '<table><thead><tr><th>당 (Hz)</th><th>ρ</th><th>p</th><th>Holm p</th><th>기각</th></tr></thead>' + ''.join(
             f'<tr><td>{s}</td><td>{fmt(d["rho"])}</td><td>{fmt(d["p"])}</td><td>{fmt(d["p_holm"])}</td><td>{fmt(d["reject"])}</td></tr>'
             for s, d in sp.items()) + '</table>'
+    if hid == 'H5':
+        o = dict(persist=dict(worm=2.06, larva=8.56, adult=6.21), norm=dict(worm=1.79, larva=2.59, adult=3.17),
+                 reach=dict(worm=12.98, larva=8.63, adult=0.28))
+        od = {k: v['worm'] < v['larva'] < v['adult'] for k, v in o.items()}
+        nw = dict(persist=m.get('order_persist_ratio'), norm=m.get('order_norm_ratio'), reach=m.get('order_reach'))
+        extra += ('<table><thead><tr><th>정렬 기준</th><th>10월 값 (선충 / 유충 / 성체)</th><th>10월 성립</th><th>이번 성립</th></tr></thead>' +
+                  ''.join(f'<tr><td>{n}</td><td>{" / ".join(str(o[k][s]) for s in ("worm", "larva", "adult"))}</td><td>{fmt(od[k])}</td><td>{fmt(nw[k])}</td></tr>'
+                          for k, n in (('persist', 'O1 지속성 비'), ('norm', 'O2 보정 잔류 비'), ('reach', 'O3 반응 비율'))) + '</table>'
+                  '<p class="cap">10월 값은 results/exp05_summary.csv (선충·유충 부호 없음, 성체 부호 있음). 판정 단계는 같아도 개별 정렬의 성립 여부가 바뀔 수 있다.</p>')
     if hid == 'H5' and m.get('adult_unsigned_probe'):
         p = m['adult_unsigned_probe']
-        extra = (f'<p class="cap">성체 부호 없음 시험 시행: {"포화 — 비교 불가" if p.get("saturated") else "포화 아님"}'
+        extra += (f'<p class="cap">성체 부호 없음 시험 시행: {"포화 — 비교 불가" if p.get("saturated") else "포화 아님"}'
                  f'{f" (t = {p[chr(115) + "aturated_at_ms"]:.0f} ms에 {p["frac_seen"] * 100:.1f}% 발화)" if p.get("saturated") else ""}.</p>')
     if hid == 'H4':
         extra = '<p class="cap">seed별 비: ' + ', '.join(f'{k}: {d["persist_ratio"]:.2f}/{d["norm_ratio"]:.2f}' for k, d in m.get('per_seed', {}).items()) + ' (지속/정규화)</p>'
