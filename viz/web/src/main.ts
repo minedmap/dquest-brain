@@ -567,7 +567,29 @@ window.__viz = {
     renderScene();
     updateHud(null);
     await new Promise((r) => requestAnimationFrame(() => r(null)));
-    return { t, az, active: act.countActive(t) };
+    return { t, az, active: act.countActive(t), ...vizState(t) };
   },
 };
+
+/** Viewer state at sim time t for automatic consistency checks (verify/visual): stimulus windows that the HUD shows
+ * as ON, ms since MN9's last spike, and the screen-space centroid (px, origin top-left) of each stimulated group. */
+function vizState(t: number): Record<string, unknown> {
+  if (!manifest) return {};
+  const m = manifest;
+  const on = m.stimulus.filter((s) => t >= s.on_ms && (t < s.off_ms || (s.off_ms >= m.t_total_ms && t <= s.off_ms)));
+  const since = mn9 >= 0 ? act.sinceLastSpike(mn9, t) : Infinity;
+  pts.points.updateMatrixWorld();
+  const v = new THREE.Vector3();
+  const roi: Record<string, number[] | null> = {};
+  for (const s of m.stimulus) {
+    const idx = (s as unknown as { indices?: number[] }).indices ?? [];
+    let sx = 0, sy = 0, k = 0;
+    for (const i of idx) {
+      v.fromArray(neurons.pos, 3 * i).applyMatrix4(pts.points.matrixWorld).project(camera);
+      if (v.z < 1) { sx += ((v.x + 1) / 2) * W; sy += ((1 - v.y) / 2) * H; k++; }
+    }
+    roi[s.group] = k ? [sx / k, sy / k] : null;
+  }
+  return { stim_on: on.map((s) => s.group), mn9_since_ms: Number.isFinite(since) ? since : null, roi_px: roi };
+}
 document.body.dataset.ready = '1';

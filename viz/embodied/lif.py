@@ -32,16 +32,27 @@ P = dict(v_0=-52.0, v_rst=-52.0, v_th=-45.0, t_mbr=20.0, tau=5.0, t_rfc=2.2, t_d
 
 
 class ShiuLIF:
-    def __init__(self, seed: int = 0, params: dict | None = None, comp: Path = COMP, con: Path = CON):
+    def __init__(self, seed: int = 0, params: dict | None = None, comp: Path = COMP, con: Path = CON,
+                 edges: tuple | None = None):
+        """Default: the Shiu et al. 630 model files. `edges=(ids, pre, post, w)` builds the same LIF on any edge list
+        (rows in their original order; w = signed synapse count), e.g. a rewired or unsigned variant or another
+        species' connectome; the synapse row order then matches Brian2's syn.connect(i=pre, j=post)."""
         p = dict(P, **(params or {}))
         self.p = p
-        ids = pd.read_csv(comp, index_col=0).index.to_numpy(np.int64)
-        self.ids, self.N = ids, len(ids)
-        df = pd.read_parquet(con, columns=['Presynaptic_Index', 'Postsynaptic_Index', 'Excitatory x Connectivity'])
-        pre = df['Presynaptic_Index'].to_numpy(np.int64)
+        if edges is None:
+            ids = pd.read_csv(comp, index_col=0).index.to_numpy(np.int64)
+            df = pd.read_parquet(con, columns=['Presynaptic_Index', 'Postsynaptic_Index', 'Excitatory x Connectivity'])
+            pre = df['Presynaptic_Index'].to_numpy(np.int64)
+            post = df['Postsynaptic_Index'].to_numpy(np.int64)
+            w = df['Excitatory x Connectivity'].to_numpy(np.float64)
+            del df
+        else:
+            ids, pre, post, w = edges
+            pre, post, w = np.asarray(pre, np.int64), np.asarray(post, np.int64), np.asarray(w, np.float64)
+        self.ids, self.N = np.asarray(ids), len(ids)
         order = np.argsort(pre, kind='stable')
-        self.post = df['Postsynaptic_Index'].to_numpy(np.int64)[order]
-        self.w = df['Excitatory x Connectivity'].to_numpy(np.float64)[order] * p['w_syn']
+        self.post = post[order]
+        self.w = w[order] * p['w_syn']
         self.indptr = np.concatenate([[0], np.cumsum(np.bincount(pre, minlength=self.N))])
         dt = p['dt']
         self.ag = np.exp(-dt / p['tau'])
