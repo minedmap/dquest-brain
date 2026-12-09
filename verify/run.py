@@ -274,6 +274,8 @@ def run(hids: list, tier: str, run_id: str | None = None, clips: bool = True) ->
         g['prereg_lock'] = check_lock()
         g['environment'] = dict(name='environment', passed=True, **man['environment'])
         g['metric_equivalence'] = {k: v for k, v in gate_equivalence().items() if k != 'checks'}
+        from .metrics.neuropil import fetch as fetch_neuropil
+        fetch_neuropil()   # FlyWire 783 neuropil tables for H2b (Zenodo, md5-checked), recorded in data_md5 below
         files = [CON, COMP, ROOT / 'Drosophila_brain_model/results/example/sugarR.parquet', ROOT / 'results/sugar_n30.parquet',
                  ROOT / 'results/bitter_n30.parquet', *sorted((ROOT / 'results').glob('mix_a*/*.parquet')),
                  ROOT / 'results/p4_real/persist_real.parquet', ROOT / 'results/p4_rw1/persist_rw1.parquet',

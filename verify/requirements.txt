@@ -1,0 +1,4 @@
+# extra packages for verify/ (main .venv, Python 3.14), on top of ../requirements.txt and ../viz/requirements.txt
+pyyaml==6.0.3
+networkx==3.7
+pillow==13.0.0

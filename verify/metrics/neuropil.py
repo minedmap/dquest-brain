@@ -10,10 +10,34 @@ Z = ROOT / 'viz/data/raw/zenodo_10676866'
 CACHE = OUT / 'cache' / 'main_neuropil_630.parquet'
 
 
+FILES = {'per_neuron_neuropil_count_pre_783.feather': '90fcdb42c1ba05ed92820840fa1e6ba0',
+         'per_neuron_neuropil_count_post_783.feather': 'bb5999f10920ade803d9f37097a43a56'}
+
+
+def fetch():
+    """Download the two FlyWire 783 per-neuron neuropil tables (Zenodo 10676866, ~250 MB) once; md5-checked."""
+    import hashlib
+    import urllib.request
+    Z.mkdir(parents=True, exist_ok=True)
+    for name, md5 in FILES.items():
+        f = Z / name
+        if f.exists():
+            continue
+        url = f'https://zenodo.org/api/records/10676866/files/{name}/content'
+        tmp = f.with_suffix('.part')
+        urllib.request.urlretrieve(url, tmp)
+        h = hashlib.md5(tmp.read_bytes()).hexdigest()
+        if h != md5:
+            tmp.unlink()
+            raise RuntimeError(f'{name}: md5 {h} != {md5}')
+        tmp.replace(f)
+
+
 def main_neuropil_table() -> pd.DataFrame:
     """Columns: root_630, root_783, main_neuropil, n_syn_main, n_syn_total. Cached (derived from the two feathers)."""
     if CACHE.exists():
         return pd.read_parquet(CACHE)
+    fetch()
     # 630 root -> 783 root through the shared supervoxel (same rule as stim_groups.annotations), but read as exact
     # int64: annotations() returns root_783 as float64 (NaNs), which corrupts 18-digit IDs (...265 -> ...264)
     import stim_groups as G

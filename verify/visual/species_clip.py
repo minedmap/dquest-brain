@@ -113,7 +113,7 @@ def species_clip(hid, clip, run_dir: Path, out: Path, watchdog=None) -> dict:
         rec['stim_on'] = bool(on)
         log_rows.append(rec)
     plt.close(fig)
-    subprocess.run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-framerate', str(C.FPS), '-i',
+    subprocess.run([C.FFMPEG, '-y', '-hide_banner', '-loglevel', 'error', '-framerate', str(C.FPS), '-i',
                     str(frames_dir / 'f%05d.png'), '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags',
                     '+faststart', str(out)], check=True)
     # checks: drawn counts == recomputed from the parquet (independent pass over the raw spikes)

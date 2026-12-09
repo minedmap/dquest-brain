@@ -25,8 +25,14 @@ from ..sims.lif import link_into, run_conditions
 FPS, W, H = 30, 1280, 720
 PANEL = 640
 ACT_DIR = ROOT / 'viz/web/public/data/activity'
-FONT_B = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
-FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+# fonts and ffmpeg as in viz/render/split.py: matplotlib's bundled DejaVu (Linux and macOS); on macOS Homebrew's
+# default ffmpeg lacks drawtext, ffmpeg-full has it but is not on PATH
+_FONT_DIR = Path(__import__('matplotlib').get_data_path()) / 'fonts' / 'ttf'
+FONT = str(_FONT_DIR / 'DejaVuSans.ttf')
+FONT_B = str(_FONT_DIR / 'DejaVuSans-Bold.ttf')
+_FFMPEG_FULL = Path('/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg')
+FFMPEG = str(_FFMPEG_FULL) if _FFMPEG_FULL.exists() else 'ffmpeg'
+FFPROBE = str(_FFMPEG_FULL.with_name('ffprobe')) if _FFMPEG_FULL.exists() else 'ffprobe'
 LABEL = {'sugar': 'sugar GRNs', 'bitter': 'bitter GRNs'}
 
 
@@ -104,7 +110,7 @@ def compose(panels, body, clip, out: Path, captions: list):
     vf = (f"[0:v][1:v]hstack=inputs=2:shortest=1,pad={W}:{H}:0:0:color=0x05070b,"
           f"drawbox=x={PANEL - 1}:y=0:w=2:h={PANEL}:color=0x1f2937:t=fill," + ','.join(dt) + '[v]')
     second = body if body is not None else panels[1]['video']
-    _run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-i', panels[0]['video'], '-i', second,
+    _run([FFMPEG, '-y', '-hide_banner', '-loglevel', 'error', '-i', panels[0]['video'], '-i', second,
           '-filter_complex', vf, '-map', '[v]', '-r', str(FPS), '-c:v', 'libx264', '-preset', 'medium', '-crf', '20',
           '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out])
 
@@ -113,13 +119,13 @@ def compose(panels, body, clip, out: Path, captions: list):
 def frames_of(video: Path, n_samples: int = 10) -> list:
     """Decode n evenly spaced frames (grayscale arrays)."""
     import tempfile
-    info = json.loads(_run(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries',
+    info = json.loads(_run([FFPROBE, '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries',
                             'stream=nb_read_frames,width,height', '-of', 'json', video]))['streams'][0]
     n = int(info['nb_read_frames'])
     picks = sorted(set(np.linspace(0, n - 1, n_samples).astype(int).tolist()))
     with tempfile.TemporaryDirectory() as d:
         sel = '+'.join(f'eq(n\\,{k})' for k in picks)
-        _run(['ffmpeg', '-v', 'error', '-i', video, '-vf', f"select='{sel}'", '-vsync', '0', f'{d}/k%03d.png'])
+        _run([FFMPEG, '-v', 'error', '-i', video, '-vf', f"select='{sel}'", '-vsync', '0', f'{d}/k%03d.png'])
         out = [(_png(p)) for p in sorted(Path(d).glob('k*.png'))]
     return dict(n_frames=n, width=int(info['width']), height=int(info['height']), picks=picks, frames=out)
 
@@ -218,7 +224,7 @@ def keyframes(video: Path, clip_name: str, run_dir: Path, times_ms: list, speed:
     for t in times_ms:
         n = int(round(t / 1000.0 / speed * FPS))
         p = run_dir / 'keyframes' / f'{clip_name}_t{int(t):04d}.png'
-        _run(['ffmpeg', '-y', '-v', 'error', '-i', video, '-vf', f"select='eq(n\\,{n})'", '-vsync', '0', '-frames:v', '1', p])
+        _run([FFMPEG, '-y', '-v', 'error', '-i', video, '-vf', f"select='eq(n\\,{n})'", '-vsync', '0', '-frames:v', '1', p])
         out.append(dict(t_ms=t, path=str(p.relative_to(run_dir))))
     return out
 
