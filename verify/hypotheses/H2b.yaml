@@ -1,0 +1,30 @@
+id: H2b
+extends: H2
+title_ko: 쓴맛 반응 뉴런의 통합 영역 비율 (신규)
+hypothesis_ko: "쓴맛 자극에 반응한 하류 뉴런 중 상당수는 주 신경망 영역(neuropil)이 통합 영역(MB, LH, CX, SMP/SIP/SLP 등)이다."
+original:
+  verdict: NOT_TESTED           # exp02 listed the missing neuropil annotation as a limitation
+protocol:
+  reuse: {sugar150: H1, bitter150: H2}
+definitions:
+  responding: downstream neuron (inputs removed) with >= 1 spike in any trial, window 0-1000 ms (exp02 definition)
+  main_neuropil: >-
+    the neuropil holding the largest number of the neuron's synapses (presynaptic + postsynaptic counts), from FlyWire
+    783 per_neuron_neuropil_count_pre_783 / _post_783 (Zenodo 10676866), mapped to the 630 model by supervoxel_id;
+    neurons with no mapped counts are reported as "unknown" and excluded from the denominator (count reported)
+  integrative_neuropils: [MB_CA_L, MB_CA_R, MB_PED_L, MB_PED_R, MB_VL_L, MB_VL_R, MB_ML_L, MB_ML_R, LH_L, LH_R, FB, EB,
+    PB, NO, SMP_L, SMP_R, SIP_L, SIP_R, SLP_L, SLP_R, CRE_L, CRE_R, SCL_L, SCL_R, ICL_L, ICL_R, IB_L, IB_R, ATL_L, ATL_R]
+metrics:
+  brain: [main_neuropil_fraction]
+criteria:
+  brain:
+    - {id: B1, metric: bitter_integrative_frac, op: '>=', value: 0.10, desc_ko: "쓴맛 반응 하류 뉴런 중 주 영역이 통합 영역인 비율 ≥ 10%"}
+    - {id: B2, metric: bitter_integrative_n, op: '>=', value: 5, desc_ko: "그런 뉴런이 5개 이상"}
+  report_only: [sugar_integrative_frac, sugar_integrative_n, neuropil_histograms]
+verdict_rule:
+  supported: B1 and B2 pass
+  not_supported: B1 fails or B2 fails
+reproduction_tolerances: []
+visual:
+  clips: []
+  figures: [neuropil_bar]

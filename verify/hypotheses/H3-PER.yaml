@@ -1,0 +1,30 @@
+id: H3-PER
+extends: H3
+title_ko: 가상 주둥이 신장 반응(PER) 검사 (신규)
+hypothesis_ko: "체화된 초파리의 주둥이 신장 확률과 최대 각도는 당 세기에 따라 늘고 쓴맛 세기에 따라 줄어든다."
+original:
+  verdict: NOT_TESTED
+protocol:
+  reuse: {all_conditions: H3}   # behaviour replays H3's spike trains through the body decoder (open loop)
+  body: NeuroMechFly v2 / flygym 2.1.1; decoder viz/embodied/body.py (simplified approximation)
+  duration_ms: 1000
+  trials: {full: 30, smoke: 3}
+behaviour_readout:
+  baseline_condition: H1.nostim
+  threshold_rad_above_baseline_max: 0.15
+  min_extension_ms: 30
+  joint: c_head-c_rostrum-pitch
+  per_trial: [extended (bool), peak_angle_rad]
+metrics:
+  behaviour: [per_probability_table, per_peak_angle_table, spearman_peak_per_sugar]
+criteria:
+  behaviour:
+    - {id: K1, metric: per_spearman_holm_negative_frac, op: '>=', value: 0.75, desc_ko: "당 수준 중 75% 이상(4개 중 3개 이상)에서 최대 각도가 쓴맛 세기에 따라 감소 (Spearman ρ < 0, 단측, Holm α = 0.05)"}
+    - {id: K2, metric: per_prob_monotone_sugar_at_b0, op: '==', value: true, desc_ko: "쓴맛 0에서 신장 확률이 당 세기에 따라 감소하지 않음 (비감소)"}
+verdict_rule:
+  supported: K1 and K2 pass
+  not_supported: K1 fails and K2 fails
+  else: INCONCLUSIVE
+caveat_ko: "주둥이 각도는 MN9 스파이크를 손으로 정한 디코더로 바꾼 것이므로, 이 층은 생물학이 아니라 체화 파이프라인이 뇌 출력을 따라가는지를 확인한다."
+visual:
+  figures: [per_probability_heatmap, per_peak_heatmap]

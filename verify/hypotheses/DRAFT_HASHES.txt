@@ -1,0 +1,24 @@
+5853196b2facde810bb4db48087627f6d3affc18eabf7044d14a44829576ea2b  hypotheses/H1.yaml
+22685426de821c6f5327ed2c3b380cc6a9a5c8a55177385bfc8102d727863c90  hypotheses/H2.yaml
+b9dcf43abbd9d120c4ed25d0ddf47c9f2ef5516513dcd6ad1b131fbded096c1c  hypotheses/H2b.yaml
+4d9f381367cacef05f67693a6b17edf718cc6581baaf29befcf85519402f9948  hypotheses/H3-PER.yaml
+08e9a33e8d07316e3d534e94cb41772f5bb4bd5b583a45239013b857d132c574  hypotheses/H3.yaml
+6f53c590d066e0a2c9a4b89168ce47021a0f808ea1f9a66f8f3e47a99282470d  hypotheses/H4.yaml
+0b9e60bd7d59e295d76ca5c079b8657ab3edb1e2e4fb85f2916c77ab9d32895c  hypotheses/H5.yaml
+2026-12-09T16:53:49+09:00
+# revision 2026-12-09T16:54:00+09:00: H5 rewire_seeds '[1..10]' -> explicit list (YAML parse fix; before any run)
+5853196b2facde810bb4db48087627f6d3affc18eabf7044d14a44829576ea2b  hypotheses/H1.yaml
+22685426de821c6f5327ed2c3b380cc6a9a5c8a55177385bfc8102d727863c90  hypotheses/H2.yaml
+b9dcf43abbd9d120c4ed25d0ddf47c9f2ef5516513dcd6ad1b131fbded096c1c  hypotheses/H2b.yaml
+4d9f381367cacef05f67693a6b17edf718cc6581baaf29befcf85519402f9948  hypotheses/H3-PER.yaml
+08e9a33e8d07316e3d534e94cb41772f5bb4bd5b583a45239013b857d132c574  hypotheses/H3.yaml
+6f53c590d066e0a2c9a4b89168ce47021a0f808ea1f9a66f8f3e47a99282470d  hypotheses/H4.yaml
+cd350cc968c31b6faa7bca09f06391044cfa48543d85da8e91cdbec1095cbbfc  hypotheses/H5.yaml
+# revision 2026-12-09T16:58:33+09:00: H5 definitions.ordering_rows made explicit (worm unsigned, larva unsigned, adult signed = October headline rows; before any run)
+5853196b2facde810bb4db48087627f6d3affc18eabf7044d14a44829576ea2b  hypotheses/H1.yaml
+22685426de821c6f5327ed2c3b380cc6a9a5c8a55177385bfc8102d727863c90  hypotheses/H2.yaml
+b9dcf43abbd9d120c4ed25d0ddf47c9f2ef5516513dcd6ad1b131fbded096c1c  hypotheses/H2b.yaml
+4d9f381367cacef05f67693a6b17edf718cc6581baaf29befcf85519402f9948  hypotheses/H3-PER.yaml
+08e9a33e8d07316e3d534e94cb41772f5bb4bd5b583a45239013b857d132c574  hypotheses/H3.yaml
+6f53c590d066e0a2c9a4b89168ce47021a0f808ea1f9a66f8f3e47a99282470d  hypotheses/H4.yaml
+51ea55e74fc42a6bdc1c616e7674249a73e9badb4e7223d591efa0e94e2708a3  hypotheses/H5.yaml

@@ -1,0 +1,54 @@
+id: H5
+title_ko: 종 간 비교 — 선충, 초파리 유충, 초파리 성체
+hypothesis_ko: "지표(자극 전파 범위, 배선 구조에 의한 지속성)는 선충 < 초파리 유충 < 초파리 성체 순으로 나타난다."
+original:
+  report: report/exp05_report.html
+  source_code: [report_exp05.py, species_sim.py]
+  data: [results/species/*.parquet, adult = H4 data]
+  summary: [results/exp05_summary.csv, results/exp05_metrics.csv]
+  verdict: PARTIALLY_SUPPORTED  # "부분적으로 지지"
+  key_numbers:
+    persist_ratio: {worm: 2.1, larva: 8.6, adult: 6.2}       # worm/larva unsigned; adult signed (unsigned saturates)
+    norm_ratio: {worm: 1.8, larva: 2.6, adult: 3.2}
+    reach_pct: {worm: 12.98, larva: 8.63, adult: 0.28}
+protocol:
+  model: lif (generic edge-list LIF, same Shiu parameters)
+  duration_ms: 1000
+  seed: 5005
+  stimuli: Poisson 200 Hz on each species' input set, 0-500 ms (species_sim.py inputs; adult = 21 sugar GRNs)
+  species:
+    worm: {connectome: species_sim.worm (Cook 2019 chemical), signs: [unsigned, signed], rewire_seeds: {full: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], smoke: [1]}, trials: {full: 10, smoke: 3}}
+    larva: {connectome: species_sim.larva (Winding 2023), signs: [unsigned], rewire_seeds: {full: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], smoke: [1]}, trials: {full: 10, smoke: 3}}
+    adult: {reuse: H4 (signed real + rewired seeds 1-10)}
+    adult_unsigned: {connectome: real unsigned, probe_trials: 1, saturation_guard: true}
+  saturation_guard: if > 50 % of neurons fire during the probe trial, mark "not comparable", store counts only (no spikes), compute no persistence
+definitions:
+  ordering_rows: {worm: unsigned, larva: unsigned, adult: signed}   # as the October headline (2.1 / 8.6 / 6.2); worm signed reported alongside
+  reach: 100 * (#neurons with >= 1 spike in [0, 500) ms, inputs excluded) / N — report_exp05.py
+  persist, norm_post: as H4 (report_exp05.py)
+  ratio: mean(real) / mean(rewired), pooled over rewire seeds
+metrics:
+  brain: [species_table, orderings, bootstrap_ratio_ci]
+criteria:
+  brain:
+    - {id: O1, metric: order_persist_ratio, op: '==', value: true, desc_ko: "지속성 비율: 선충 < 유충 < 성체"}
+    - {id: O2, metric: order_norm_ratio, op: '==', value: true, desc_ko: "보정 잔류 비율: 선충 < 유충 < 성체"}
+    - {id: O3, metric: order_reach, op: '==', value: true, desc_ko: "반응 비율: 선충 < 유충 < 성체"}
+    - {id: S1, metric: adult_unsigned_saturated, op: report, desc_ko: "성체 부호 없음 조건 포화 여부 (> 50% 발화 → 비교 불가로 보고)"}
+verdict_rule:
+  supported: O1, O2 and O3 all pass
+  partially_supported: at least one of O1, O2, O3 passes
+  not_supported: none passes
+reproduction_tolerances:
+  - {metric: persist_ratio, original: {worm: 2.1, larva: 8.6, adult: 6.2}, rule: "within ±25 % or original inside the new 95 % bootstrap CI"}
+  - {metric: norm_ratio, original: {worm: 1.8, larva: 2.6, adult: 3.2}, rule: "within ±25 % or original inside the new 95 % bootstrap CI"}
+  - {metric: reach_pct, original: {worm: 12.98, larva: 8.63, adult: 0.28}, rel: 0.25}
+brian2_crosscheck: {condition: worm_unsigned_real, duration_ms: 1000}
+visual:
+  clips:
+    - {name: H5_worm_larva_adult, layout: three_panel, conditions: [worm_unsigned_real, larva_unsigned_real, adult_real], pre_ms: 150, sim_ms: 1150, speed: 0.25}
+  positions:
+    worm: OpenWorm c302 full-network cell positions if retrievable (pinned), else spring layout labelled "해부학적 위치 아님"
+    larva: public L1 CATMAID soma positions if retrievable, else spring layout labelled "해부학적 위치 아님"
+  checks: [not_blank, not_frozen, viewer_state]
+  figures: [s1_reach, s2_persist, s3_ratio]

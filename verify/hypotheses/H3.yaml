@@ -1,0 +1,46 @@
+id: H3
+title_ko: 당 × 쓴맛 혼합 자극의 절충
+hypothesis_ko: "혐오 자극과 보상 자극을 함께 주면, 출력은 두 자극의 상대적 세기에 따라 단계적으로 변하며 단순 합과 다르다."
+original:
+  report: report/exp03_report.html
+  source_code: report_exp03.py
+  data: results/mix_a*/mix_s*_b*.parquet (24 conditions x 10 trials)
+  summary: [results/exp03_summary.json, results/exp03_mn9.csv]
+  verdict: SUPPORTED            # monotonic decrease and mean tradeoff -45.1 Hz
+  key_numbers:
+    mean_trade_hz: -45.1
+    mn9_s200_b0: 92.0
+    mn9_s200_b200: 9.2
+    n_conditions: 24
+    n_trials: 10
+protocol:
+  model: lif
+  connectome: real
+  duration_ms: 1000
+  analysis_window_ms: [0, 1000]
+  seed: 3003
+  levels_hz: [0, 50, 100, 150, 200]
+  grid: all (sugar, bitter) pairs except (0, 0)   # 24 conditions; MN9(0,0) = 0 by definition, as in report_exp03.py
+  trials: {full: 30, smoke: 3}                    # 30 instead of the original 10 (limitation in exp03)
+  stimuli: sugar GRNs at s Hz and bitter GRNs at b Hz, both 0-1000 ms
+metrics:
+  brain: [mix_table, tradeoff_index, suppression, monotonic_exp03, spearman_per_sugar, bootstrap_mean_trade]
+criteria:
+  brain:
+    - {id: B1, metric: spearman_holm_all_negative, op: '==', value: true, desc_ko: "당 50/100/150/200 Hz 각각에서 쓴맛 세기에 따라 MN9가 감소 (시행 단위 Spearman ρ < 0, 단측, Holm 보정 α = 0.05)"}
+    - {id: B2, metric: mean_trade_ci_high, op: '<', value: 0, desc_ko: "평균 절충 지수의 95% 부트스트랩 신뢰구간 상한 < 0 (셀 안에서 시행 재표집 10,000회)"}
+  report_only: [monotonic_exp03, mean_trade_hz, supp_table]
+verdict_rule:
+  supported: B1 and B2 pass
+  not_supported: mean_trade_ci_low > 0 or no sugar level with a significant negative Spearman
+  else: INCONCLUSIVE
+reproduction_tolerances:
+  - {metric: mn9_table_cells, rule: "|new - old| <= max(5 Hz, 2 * sqrt(sd_old^2/10 + sd_new^2/30)) for every one of the 24 cells; sd_old recomputed from the October parquets"}
+  - {metric: mean_trade_hz, original: -45.1, abs: 5}
+brian2_crosscheck: {condition: s150_b100, duration_ms: 1000}
+visual:
+  clips:
+    - {name: H3_sugar150_bitter100, layout: brain_body, condition: s150_b100, pre_ms: 150, sim_ms: 1150, speed: 0.25}
+  checks: [not_blank, not_frozen, viewer_state, roi_brightness]
+  roi_group: [sugar, bitter]
+  figures: [h1_mn9_heat, h2_curves, h3_trade, h4_supp]

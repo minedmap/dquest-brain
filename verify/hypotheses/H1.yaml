@@ -1,0 +1,60 @@
+id: H1
+title_ko: 당 자극 → MN9 (섭식 운동 뉴런) 재현
+hypothesis_ko: "초파리 전뇌 커넥톰 LIF 모델에서 당 감지 뉴런 21개를 활성화하면 섭식 운동 뉴런 MN9가 발화한다 (Shiu et al. 2024 재현)."
+original:
+  report: report/exp01_report.html
+  source_code: report_exp01.py
+  data: results/sugar_n30.parquet
+  verdict: SUPPORTED            # "가설 1 재현 성공"
+  key_numbers:
+    mn9_mean_hz: 84.1           # utils.get_rate, sd ddof=0
+    mn9_sd_hz: 5.1
+    mn9_trials_firing: 30
+    n_trials: 30
+    r_vs_authors: 0.994         # Pearson, outer join with authors' sugarR.parquet incl. the 21 inputs
+    downstream_responding: 412
+protocol:
+  model: lif
+  connectome: real
+  duration_ms: 1300             # stimulus 0-1000 ms as in exp01; 1000-1300 ms OFF for the behaviour readout
+  analysis_window_ms: [0, 1000] # brain metrics use only this window = identical to the original 1 s protocol
+  seed: 1001
+  conditions:
+    - name: sugar150
+      trials: {full: 30, smoke: 3}
+      stimuli: [{group: sugar, rate_hz: 150, on_ms: 0, off_ms: 1000}]
+    - name: nostim              # behaviour baseline (proboscis threshold) and sanity
+      trials: {full: 5, smoke: 2}
+      stimuli: []
+metrics:
+  brain: [rates_exp01, mn9_trials_firing, r_vs_authors, downstream_responding]
+  behaviour: [proboscis_extension]
+criteria:                       # pre-registered; fractions so that smoke and full use the same rule
+  brain:
+    - {id: B1, metric: mn9_trials_firing_frac, op: '>=', value: 0.9333, desc_ko: "MN9가 30회 중 28회 이상 발화 (비율 ≥ 28/30)"}
+    - {id: B2, metric: mn9_mean_rel_err, op: '<=', value: 0.15, desc_ko: "MN9 평균이 84.1 Hz의 ±15% 이내"}
+    - {id: B3, metric: r_vs_authors, op: '>=', value: 0.95, desc_ko: "저자 결과(sugarR)와 Pearson r ≥ 0.95 (원 정의: 입력 21개 포함)"}
+  behaviour:
+    - {id: K1, metric: per_extended_frac, op: '>=', value: 0.90, desc_ko: "자극 중 주둥이 신장(기준선 최대 + 0.15 rad 초과가 30 ms 이상 연속)이 90% 이상의 시행에서 나타남"}
+    - {id: K2, metric: per_retracted_frac, op: '>=', value: 0.90, desc_ko: "자극 종료 후 200 ms 안에 문턱 아래로 복귀한 시행이 90% 이상"}
+behaviour_readout:
+  condition: sugar150
+  baseline_condition: nostim
+  threshold_rad_above_baseline_max: 0.15
+  min_extension_ms: 30
+  retract_within_ms: 200
+  joint: c_head-c_rostrum-pitch  # extension = rostrum swings down (negative pitch); magnitude |angle - neutral|
+verdict_rule:
+  supported: all brain criteria pass
+  not_supported: B1 fails and B2 fails
+  else: INCONCLUSIVE
+reproduction_tolerances:
+  - {metric: mn9_mean_hz, original: 84.1, rel: 0.15}
+  - {metric: downstream_responding, original: 412, rel: 0.10}
+  - {metric: r_vs_authors, original: 0.994, abs: 0.02}
+brian2_crosscheck: {condition: sugar150, duration_ms: 1000}
+visual:
+  clips:
+    - {name: H1_sugar150, layout: brain_body, condition: sugar150, pre_ms: 150, sim_ms: 1300, speed: 0.3}
+  checks: [not_blank, not_frozen, viewer_state, roi_brightness]
+  roi_group: sugar

@@ -1,0 +1,17 @@
+{
+ "locked_at": "2026-12-09T17:04:25+0900",
+ "base_commit": "100bab74a4eea18d87f6a1c6af6e1362540e8a6b-dirty",
+ "note": "Pre-registration: criteria and metric definitions are fixed before the first hypothesis run. Any later change is recorded in verify/DEVIATIONS.md (date, old, new, reason) and the lock is not rewritten.",
+ "equivalence_gate": "metric_equivalence 86/86 against results/exp0*_summary (before lock)",
+ "files": {
+  "verify/hypotheses/H1.yaml": "5853196b2facde810bb4db48087627f6d3affc18eabf7044d14a44829576ea2b",
+  "verify/hypotheses/H2.yaml": "22685426de821c6f5327ed2c3b380cc6a9a5c8a55177385bfc8102d727863c90",
+  "verify/hypotheses/H2b.yaml": "b9dcf43abbd9d120c4ed25d0ddf47c9f2ef5516513dcd6ad1b131fbded096c1c",
+  "verify/hypotheses/H3-PER.yaml": "4d9f381367cacef05f67693a6b17edf718cc6581baaf29befcf85519402f9948",
+  "verify/hypotheses/H3.yaml": "08e9a33e8d07316e3d534e94cb41772f5bb4bd5b583a45239013b857d132c574",
+  "verify/hypotheses/H4.yaml": "6f53c590d066e0a2c9a4b89168ce47021a0f808ea1f9a66f8f3e47a99282470d",
+  "verify/hypotheses/H5.yaml": "51ea55e74fc42a6bdc1c616e7674249a73e9badb4e7223d591efa0e94e2708a3",
+  "verify/metrics/brain.py": "0171b517a2b146af0083a089423f1c18e5720822ada0a60ac4a0ae2301b7b59f",
+  "verify/groups.py": "11a7ad8c3fa308293094e15a499efc1b8de9fcd0fab8f371e0c28d6d2c7fcd60"
+ }
+}

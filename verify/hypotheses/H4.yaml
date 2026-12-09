@@ -1,0 +1,54 @@
+id: H4
+title_ko: 자극 종료 후 활동 지속성 — 실제 vs 무작위 재배선
+hypothesis_ko: "자극 종료 후 활동이 남는 시간은 실제 커넥톰에서 무작위로 다시 배선한 대조군보다 길다."
+original:
+  report: report/exp04_report.html
+  source_code: report_exp04.py
+  data: [results/p4_real/persist_real.parquet, results/p4_rw1/persist_rw1.parquet, results/p4_rw2/persist_rw2.parquet, results/persist_rw3.parquet]
+  summary: [results/exp04_summary.json, results/exp04_metrics.csv]
+  verdict: SUPPORTED
+  key_numbers:
+    persist_real_ms: 35.2
+    persist_rewired_ms: 5.7
+    p_persist: 1.5e-6
+    norm_real: 13.68
+    norm_rewired: 4.32
+    p_norm: 5.7e-6
+    n_rewire_seeds: 3
+protocol:
+  model: lif
+  duration_ms: 1000
+  seed: 4004
+  stimuli: [{group: sugar, rate_hz: 200, on_ms: 0, off_ms: 500}]
+  conditions:
+    - {name: real, connectome: real, trials: {full: 10, smoke: 3}}
+    - {name: rewired, connectome: rewire, rewire_seeds: {full: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], smoke: [1]}, trials: {full: 10, smoke: 3}}
+  rewiring: persist_sim.py rule = np.random.default_rng(seed).permutation(Postsynaptic_Index) over all rows (keeps every in/out degree and the presynaptic weight/sign)
+definitions:
+  persist_ms: last downstream (inputs excluded) spike at t >= 500 ms minus 500 ms, per trial (0 if none) — report_exp04.py
+  norm_post: post_spikes / max(spikes in [300, 500) ms / 0.2, 1e-9) * 1000 — report_exp04.py
+metrics:
+  brain: [persist_exp04, per_seed_distribution]
+criteria:
+  brain:
+    - {id: B1, metric: mw_p_persist, op: '<', value: 0.01, desc_ko: "지속 시간: 실제 > 재배선 (단측 Mann-Whitney, 재배선 시행 전체 합산) p < 0.01"}
+    - {id: B2, metric: ratio_persist, op: '>=', value: 3, desc_ko: "지속 시간 비 (실제 평균 / 재배선 평균) ≥ 3"}
+    - {id: B3, metric: mw_p_norm, op: '<', value: 0.01, desc_ko: "정규화 잔류: 단측 Mann-Whitney p < 0.01"}
+    - {id: B4, metric: ratio_norm, op: '>=', value: 3, desc_ko: "정규화 잔류 비 ≥ 3"}
+  report_only: [per_seed_ratio_distribution, t90_ms, n_active, on_rate]
+verdict_rule:
+  supported: B1, B2, B3, B4 all pass
+  not_supported: (ratio_persist <= 1 or mw_p_persist >= 0.05) and (ratio_norm <= 1 or mw_p_norm >= 0.05)
+  else: INCONCLUSIVE
+reproduction_tolerances:
+  - {metric: persist_real_ms, original: 35.2, rel: 0.25}
+  - {metric: persist_rewired_ms, original: 5.7, rel: 0.25}
+  - {metric: norm_real, original: 13.68, rel: 0.25}
+  - {metric: norm_rewired, original: 4.32, rel: 0.25}
+brian2_crosscheck: {condition: rewired_seed1, duration_ms: 1000}
+visual:
+  clips:
+    - {name: H4_real_vs_rewired1, layout: side_by_side, conditions: [real, rewired_seed1], pre_ms: 150, sim_ms: 1150, speed: 0.25}
+  checks: [not_blank, not_frozen, viewer_state, roi_brightness]
+  roi_group: sugar
+  figures: [p1_psth, p2_persist, p3_norm, seed_distribution]

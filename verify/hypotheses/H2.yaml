@@ -1,0 +1,60 @@
+id: H2
+title_ko: 쓴맛 자극의 전파 범위
+hypothesis_ko: "혐오 자극(쓴맛)은 운동 출력으로 가는 짧은 경로뿐 아니라 통합 영역의 활동도 바꾼다."
+original:
+  report: report/exp02_report.html
+  source_code: [analyze_exp02.py, report_exp02.py]
+  data: [results/sugar_n30.parquet, results/bitter_n30.parquet]
+  summary: results/exp02_summary.json
+  verdict: NOT_SUPPORTED        # "이 모델·조건에서는 지지되지 않음"
+  key_numbers:
+    sugar_downstream: 412
+    bitter_downstream: 62
+    bitter_max_hop: 2
+    sugar_max_hop: 3
+    bitter_mn9_hz: 0.0
+    jaccard: 0.006
+protocol:
+  model: lif
+  connectome: real
+  duration_ms: 1300
+  analysis_window_ms: [0, 1000]
+  seed: 2002
+  conditions:
+    - name: bitter150
+      trials: {full: 30, smoke: 3}
+      stimuli: [{group: bitter, rate_hz: 150, on_ms: 0, off_ms: 1000}]
+  reuse: {sugar150: H1}         # sugar arm = H1's sugar150 run (same protocol)
+metrics:
+  brain: [exp02_summary, jaccard, ratio_sugar_bitter]
+  behaviour: [proboscis_extension]
+criteria:
+  brain:
+    - {id: B1, metric: downstream_ratio_sugar_over_bitter, op: '>=', value: 3, desc_ko: "하류 반응 뉴런 수 비 (당/쓴맛) ≥ 3"}
+    - {id: B2, metric: bitter_max_hop, op: '<=', value: 2, desc_ko: "쓴맛 반응의 최대 전파 거리 ≤ 2단계"}
+    - {id: B3, metric: bitter_mn9_hz, op: '==', value: 0, desc_ko: "쓴맛 단독 시 MN9 = 0 Hz"}
+    - {id: B4, metric: jaccard, op: '<=', value: 0.05, desc_ko: "당/쓴맛 하류 집합 Jaccard ≤ 0.05"}
+  behaviour:
+    - {id: K1, metric: per_extended_frac, op: '==', value: 0, desc_ko: "쓴맛 단독 시 주둥이 신장 없음 (0%)"}
+behaviour_readout:
+  condition: bitter150
+  baseline_condition: H1.nostim
+  threshold_rad_above_baseline_max: 0.15
+  min_extension_ms: 30
+  joint: c_head-c_rostrum-pitch
+verdict_rule:                   # hypothesis = bitter reaches beyond the short motor path
+  not_supported: B1 and B2 pass (spread limited, as in October)
+  supported: B2 fails (bitter reaches >= 3 hops) and B1 fails
+  else: INCONCLUSIVE
+reproduction_tolerances:
+  - {metric: sugar_downstream, original: 412, rel: 0.10}
+  - {metric: bitter_downstream, original: 62, rel: 0.25}
+  - {metric: bitter_max_hop, original: 2, abs: 0}
+  - {metric: bitter_mn9_hz, original: 0.0, abs: 0}
+  - {metric: jaccard, original: 0.006, abs: 0.02}
+brian2_crosscheck: {condition: bitter150, duration_ms: 1000}
+visual:
+  clips:
+    - {name: H2_sugar150_vs_bitter150, layout: side_by_side, conditions: [H1.sugar150, bitter150], pre_ms: 150, sim_ms: 1150, speed: 0.25}
+  checks: [not_blank, not_frozen, viewer_state, roi_brightness]
+  roi_group: [sugar, bitter]
