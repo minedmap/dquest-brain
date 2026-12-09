@@ -11,6 +11,10 @@ plus cross-species comparisons (larva, worm).
 - `report/` — generated HTML/PDF reports and figures
 - `viz/` — 3D connectome viewer, embodied NeuroMechFly body, video renders (see `viz/README.md`;
   videos in the [viz-v1 release](https://github.com/minedmap/dquest-brain/releases/tag/viz-v1))
+- `verify/` — automated re-run of the pre-registered hypotheses (exp01–exp05) on the viz stack, with criteria
+  locked in `verify/prereg.lock`: `python -m verify run all --tier full && python -m verify report <run_id>`
+  (or `/verify` in Claude Code); report and clips in the
+  [verify-v1 release](https://github.com/minedmap/dquest-brain/releases/tag/verify-v1)
 
 ## Setup
 
