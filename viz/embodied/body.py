@@ -24,9 +24,12 @@ import pandas as pd
 
 
 def pick_gl() -> str:
-    """MUJOCO_GL=egl if it works on this machine, else osmesa (software)."""
+    """MUJOCO_GL=cgl on macOS; elsewhere egl if it works on this machine, else osmesa (software)."""
     if os.environ.get('MUJOCO_GL'):
         return os.environ['MUJOCO_GL']
+    if sys.platform == 'darwin':
+        os.environ['MUJOCO_GL'] = 'cgl'
+        return 'cgl'
     probe = ("import mujoco;m=mujoco.MjModel.from_xml_string('<mujoco><worldbody><geom type=\"sphere\" size=\".1\"/>"
              "</worldbody></mujoco>');r=mujoco.Renderer(m,8,8);d=mujoco.MjData(m);r.update_scene(d);r.render()")
     for gl in ('egl', 'osmesa'):

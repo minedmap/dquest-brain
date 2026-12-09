@@ -52,7 +52,7 @@ const q = new URLSearchParams({
 const url = `${base}?${q}${o.extra ? `&${o.extra}` : ''}`;
 const args = o.backend === 'swiftshader'
   ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
-  : ['--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist'];
+  : ['--use-gl=angle', `--use-angle=${process.platform === 'darwin' ? 'metal' : 'gl'}`, '--ignore-gpu-blocklist'];
 const browser = await chromium.launch({ args });
 const page = await browser.newPage({ viewport: { width: o.w, height: o.h }, deviceScaleFactor: 1 });
 const errors = [];
