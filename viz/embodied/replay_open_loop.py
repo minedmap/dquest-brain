@@ -107,8 +107,9 @@ class Overlay:
     """Small text/bar HUD drawn into the body frames (decoder state)."""
 
     def __init__(self, w: int, h: int):
+        import matplotlib
         from PIL import ImageFont
-        font = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+        font = str(Path(matplotlib.get_data_path()) / 'fonts' / 'ttf' / 'DejaVuSans.ttf')
         self.f = ImageFont.truetype(font, max(14, w // 40))
         self.fs = ImageFont.truetype(font, max(12, w // 52))
         self.w, self.h = w, h

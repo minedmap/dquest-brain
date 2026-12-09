@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Split-screen composite: brain render (left) | flygym body render (right), caption bar at the bottom with sim time
 and stimulus state. Both inputs must come from the same experiment/trial with the same --speed/--fps (frame k of
-both shows sim time k * speed / fps), which is how viz/render/embodied.sh makes them. Standard library + ffmpeg only.
+both shows sim time k * speed / fps), which is how viz/render/embodied.sh makes them. Needs ffmpeg with the drawtext
+filter (on macOS: brew install ffmpeg-full) and matplotlib, for its bundled DejaVu fonts.
 
 usage: python3 split.py BRAIN.mp4 BODY.mp4 OUT.mp4 --manifest ../web/public/data/activity/<exp>/manifest.json
                         [--speed 0.1] [--fps 60] [--title "..."]
@@ -11,8 +12,14 @@ import json
 import subprocess
 from pathlib import Path
 
-FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-FONT_B = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+import matplotlib
+
+FONT_DIR = Path(matplotlib.get_data_path()) / 'fonts' / 'ttf'
+FONT = str(FONT_DIR / 'DejaVuSans.ttf')
+FONT_B = str(FONT_DIR / 'DejaVuSans-Bold.ttf')
+# Homebrew's default ffmpeg lacks drawtext; ffmpeg-full has it but is not put on PATH
+FFMPEG_FULL = Path('/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg')
+FFMPEG = str(FFMPEG_FULL) if FFMPEG_FULL.exists() else 'ffmpeg'
 
 
 def esc(s: str) -> str:
@@ -89,7 +96,7 @@ def main():
     vf = (f"[0:v][1:v]hstack=inputs=2:shortest=1,pad={a.width}:{a.height}:0:0:color=0x05070b,"
           f"drawbox=x=0:y={hb}:w={a.width}:h=2:color=0x1f2937:t=fill," + ','.join(dt) + '[v]')
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    cmd = ['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-i', str(a.brain), '-i', str(a.body),
+    cmd = [FFMPEG, '-y', '-hide_banner', '-loglevel', 'error', '-i', str(a.brain), '-i', str(a.body),
            '-filter_complex', vf, '-map', '[v]', '-r', str(a.fps), '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
            '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(a.out)]
     subprocess.run(cmd, check=True)

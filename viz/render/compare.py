@@ -21,8 +21,6 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'viz' / 'render' / 'out'
-FONT_B = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
-FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 
 
 def silence(df: pd.DataFrame, off_s: float) -> dict:
