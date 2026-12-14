@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>초파리 뇌를 깨워 보세요</title>
+<meta name="claude:search" content="초파리 전뇌 커넥톰(뉴런 127,400개, 연결 1,470만 개)으로 만든 LIF 시뮬레이션을 브라우저에서 직접 돌려 보는 전시용 인터랙티브 페이지. 관람객이 단맛·쓴맛·더듬이 자극을 주거나 뇌를 직접 터치해 자극하면, 3D 점구름 뇌에서 뉴런이 깜박이고 초파리 그림이 주둥이를 뻗거나 더듬이를 닦습니다. 어두운 배경의 키오스크형 과학관 전시 화면입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#06080d;--panel:#0d1119;--line:#1f2633;--ink:#eef1f6;--dim:#9aa4b5;--sugar:#ffc93c;--bitter:#b18cff;--jo:#4fe3c8;--mn9:#ff4d3d;--you:#7cc4ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--you);outline-offset:2px}
+#app{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,460px);height:100vh;height:100dvh}
+#stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#101726 0%,var(--bg) 70%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#labels{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-100%);padding:3px 10px;border-radius:999px;font-size:14px;font-weight:700;color:#0b0d12;white-space:nowrap;margin-top:-10px}
+.tag::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:10px;background:inherit;transform:translateX(-50%)}
+#topline{position:absolute;left:24px;top:20px;right:24px;display:flex;gap:28px;flex-wrap:wrap;pointer-events:none}
+.stat b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--dim)}
+#stimchip{align-self:flex-start;padding:6px 14px;border-radius:999px;font-weight:700;font-size:15px;background:#1b2230;color:var(--dim)}
+#stimchip.on{background:var(--sugar);color:#14110a}
+#psthbox{position:absolute;left:24px;right:24px;bottom:18px;height:86px;pointer-events:none}
+#psth{width:100%;height:100%;display:block}
+#psthbox small{position:absolute;left:0;top:-20px;font-size:13px;color:var(--dim)}
+#hint{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:#0d1119e6;border:1px solid var(--line);padding:10px 18px;border-radius:14px;font-size:16px;text-align:center;pointer-events:none;max-width:90%;transition:opacity .4s}
+#hint:empty{opacity:0}
+#rotate{position:absolute;right:18px;top:18px;display:flex;gap:8px}
+#rotate button{width:52px;height:52px;border-radius:14px;background:#141a26;border:1px solid var(--line);font-size:20px}
+#panel{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:auto}
+header{padding:22px 24px 8px}
+h1{font-size:34px;line-height:1.1;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+header p{margin:0;color:var(--dim);font-size:15px}
+#exps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px 24px}
+#exps button{min-height:76px;border-radius:14px;background:#151b27;border:2px solid transparent;text-align:left;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+#exps button i{font-style:normal;font-size:13px;color:var(--dim)}
+#exps button b{font-size:16px;line-height:1.25}
+#exps button.on{border-color:var(--c,var(--you));background:#1a2232}
+#detail{padding:4px 24px 10px;flex:1}
+#detail h2{font-size:24px;margin:6px 0 6px;line-height:1.2}
+#detail p{margin:0 0 10px;color:#cfd6e2}
+.watch{font-size:15px;color:var(--dim);border-left:3px solid var(--c,var(--you));padding-left:10px;margin:8px 0 12px}
+.ctl{margin:10px 0}
+.ctl label{display:flex;justify-content:space-between;font-size:15px;color:var(--dim)}
+.ctl label b{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--c,var(--you))}
+.seg{display:flex;background:#151b27;border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:52px;border:0;border-radius:11px;background:transparent;font-weight:700;font-size:15px}
+.seg button.on{background:var(--c,var(--you));color:#0b0d12}
+.go{width:100%;min-height:64px;border:0;border-radius:16px;background:var(--c,var(--you));color:#0b0d12;font-size:20px;font-weight:700;margin:8px 0 4px}
+.go:disabled{opacity:.45}
+.result{margin:12px 0 4px;padding:14px 16px;border-radius:14px;background:#151b27}
+.result .big{font-size:40px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.result .big small{font-size:18px;color:var(--dim);font-weight:500}
+.result p{margin:6px 0 0;font-size:16px}
+.ref{font-size:14px;color:var(--dim);margin-top:8px}
+.hist{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.hist div{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px}
+.hist span.bar{height:14px;border-radius:7px;background:var(--mn9)}
+.hist em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+#body{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;padding:10px 24px;border-top:1px solid var(--line)}
+#fly{width:150px;height:120px}
+.meter{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.meter .track{height:12px;border-radius:6px;background:#1b2230;overflow:hidden}
+.meter .fill{height:100%;width:0;border-radius:6px}
+.meter em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+#bodynote{grid-column:1/-1;font-size:12.5px;color:var(--dim);margin:0}
+footer{display:flex;gap:8px;padding:12px 24px 18px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line)}
+footer .seg{flex:1;min-width:220px}
+#home{min-height:52px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:#151b27;font-weight:700}
+#about{font-size:12.5px;color:var(--dim);padding:0 24px 16px;margin:0}
+#about a{color:var(--dim)}
+#loader,#attract{position:fixed;inset:0;display:grid;place-items:center;background:#06080df2;z-index:10;text-align:center;padding:24px}
+#loader h2,#attract h2{font-size:clamp(30px,4vw,52px);line-height:1.1;margin:0 0 14px}
+#loader p,#attract p{color:var(--dim);margin:6px auto;max-width:34em}
+.pbar{width:min(520px,80vw);height:12px;border-radius:6px;background:#1b2230;margin:22px auto 8px;overflow:hidden}
+.pbar div{height:100%;width:0;background:var(--sugar);transition:width .2s}
+#attract{background:transparent;pointer-events:auto;align-content:end;padding-bottom:12vh}
+#attract .card{background:#0d1119e8;border:1px solid var(--line);border-radius:22px;padding:24px 34px}
+#attract[hidden],#loader[hidden]{display:none}
+@media (max-width:999px){
+  #app{grid-template-columns:minmax(0,1fr);height:auto}
+  #stage{height:62vh;min-height:360px}
+  #panel{border-left:0;overflow:visible}
+  #exps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat b{font-size:22px}
+  #psthbox{height:60px}
+  #hint{bottom:90px}
+}
+@media (prefers-reduced-motion:reduce){.pbar div{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="stage" aria-label="초파리 뇌 3D 시뮬레이션">
+    <canvas id="gl"></canvas>
+    <div id="labels"></div>
+    <div id="topline">
+      <div class="stat"><b id="sTime">0 ms</b><span>뇌 속 시간</span></div>
+      <div class="stat"><b id="sActive">0</b><span>지금 발화 중인 뉴런</span></div>
+      <div class="stat"><b id="sTotal">0</b><span>지금까지 반응한 뉴런</span></div>
+      <div id="stimchip">자극 없음</div>
+    </div>
+    <div id="rotate"><button id="rotL" aria-label="왼쪽으로 돌리기">⟲</button><button id="rotR" aria-label="오른쪽으로 돌리기">⟳</button></div>
+    <div id="hint"></div>
+    <div id="psthbox"><small>1 ms마다 발화한 뉴런 수</small><canvas id="psth"></canvas></div>
+  </section>
+  <aside id="panel">
+    <header>
+      <h1>초파리 뇌를 깨워 보세요</h1>
+      <p>실제 초파리 뇌 배선도 위에서 뉴런 127,400개와 연결 1,470만 개가 지금 이 화면에서 계산됩니다. 실험을 골라 자극을 주세요.</p>
+    </header>
+    <nav id="exps" aria-label="실험 고르기"></nav>
+    <div id="detail"></div>
+    <div id="body">
+      <svg id="fly" viewBox="0 0 150 120" aria-label="초파리 몸 반응">
+        <g id="legs" stroke="#6b5a48" stroke-width="3" stroke-linecap="round" fill="none">
+          <path d="M70 78 L58 100 L50 112"/><path d="M84 80 L86 102 L90 114"/><path d="M98 78 L112 98 L122 108"/>
+        </g>
+        <ellipse cx="96" cy="64" rx="38" ry="22" fill="#3b3026"/>
+        <path d="M92 44 Q120 6 146 18 Q128 44 100 52Z" fill="#c9d7ea" opacity=".35"/>
+        <g id="foreleg" stroke="#7a6652" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M60 72 L44 90 L34 106"/></g>
+        <circle cx="50" cy="56" r="20" fill="#4a3b2e"/>
+        <ellipse cx="44" cy="52" rx="12" ry="14" fill="#b3241c"/>
+        <ellipse cx="41" cy="48" rx="4" ry="5" fill="#ff8a7a" opacity=".55"/>
+        <g id="antenna"><path d="M38 38 L30 26 L22 24" stroke="#8a7560" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="21" cy="24" r="3" fill="#8a7560"/></g>
+        <g id="prob" transform="rotate(0 42 70)"><path id="probpath" d="M42 70 L38 78" stroke="#c98d6e" stroke-width="5" stroke-linecap="round"/><ellipse id="probtip" cx="38" cy="78" rx="5" ry="3" fill="#e0a57f"/></g>
+        <circle id="drop" cx="20" cy="104" r="7" fill="var(--sugar)" opacity="0"/>
+      </svg>
+      <div>
+        <div class="meter"><span>MN9 · 주둥이</span><div class="track"><div class="fill" id="mProb" style="background:var(--mn9)"></div></div><em id="vProb">0 Hz</em></div>
+        <div class="meter"><span>aDN · 더듬이 닦기</span><div class="track"><div class="fill" id="mGroom" style="background:var(--jo)"></div></div><em id="vGroom">0 Hz</em></div>
+        <div class="meter"><span>DN · 방향 틀기</span><div class="track"><div class="fill" id="mTurn" style="background:#fb923c"></div></div><em id="vTurn">0 Hz</em></div>
+      </div>
+      <p id="bodynote">몸 그림은 레포의 해독 규칙(특정 하행·운동 뉴런의 발화율 → 동작)을 단순하게 옮긴 것입니다. 뇌 모델에는 근육이 없어요.</p>
+    </div>
+    <footer>
+      <div class="seg" id="speed" role="group" aria-label="재생 속도">
+        <button data-s="0.1">아주 느리게</button><button data-s="0.25" class="on">느리게</button><button data-s="1">실제 속도</button>
+      </div>
+      <button id="home">처음으로</button>
+    </footer>
+    <p id="about">모델: Shiu 외(2024) 전뇌 LIF 모델, FlyWire 스냅숏 630. 레포 minedmap/dquest-brain의 NumPy LIF를 그대로 옮겼고, 원본과 같은 자극에서 뉴런별 발화율 상관 r = 0.999입니다. 무작위 입력(포아송)의 난수만 달라 매번 결과가 조금씩 다릅니다.</p>
+  </aside>
+</div>
+<div id="loader">
+  <div>
+    <h2>초파리 뇌를 불러오는 중</h2>
+    <p>뉴런 127,400개의 배선도(약 41 MB)를 내려받고 있어요. 처음 한 번만 기다리면 됩니다.</p>
+    <div class="pbar"><div id="pfill"></div></div>
+    <p id="ptext">0 / 41 MB</p>
+  </div>
+</div>
+<div id="attract" hidden>
+  <div class="card">
+    <h2>화면을 눌러 시작하세요</h2>
+    <p>지금 보이는 깜박임은 진짜 초파리 뇌 배선도 위에서 계산되고 있는 신경 신호입니다.</p>
+  </div>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const BASE = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');
+const KO_CLASS = {sensory:'감각 뉴런', ascending:'상행 뉴런', central:'중추 뇌', optic:'시각엽', visual_projection:'시각 투사 뉴런', visual_centrifugal:'시각 원심 뉴런', descending:'하행 뉴런', motor:'운동 뉴런', endocrine:'내분비 뉴런', unknown:'미분류'};
+
+let M = null, N = 0, pos = null, cls = null, worker = null, ready = false;
+let lastSpike = null, mark = null, simT = 0, running = false;
+let exp = null, runInfo = null, speedV = 0.25, attractMode = false;
+const hist = { mix: [], persist: [] };
+
+/* ------------------------------------------------------------------ experiments */
+const EXPS = [
+  { id:'sugar', n:'실험 1', t:'단맛을 맛보면', c:'var(--sugar)',
+    h:'단맛 뉴런을 켜면 주둥이가 나올까?',
+    p:'초파리 입 주변의 단맛 감지 뉴런 21개에 초당 150번씩 신호를 넣습니다. 이 신호가 뇌를 지나 먹이를 빨아들이는 운동 뉴런 MN9까지 가는지 봅니다.',
+    w:'노란 점(단맛 뉴런)에서 시작한 불빛이 뇌 아래쪽 MN9(빨간 표시)까지 번지는지 보세요.',
+    stims:()=>[{g:'sugar',rate:150,on:50,dur:1000}], until:1300, rewired:false },
+  { id:'bitter', n:'실험 2', t:'쓴맛을 맛보면', c:'var(--bitter)',
+    h:'쓴맛은 뇌 깊숙이 퍼질까?',
+    p:'이번엔 쓴맛 감지 뉴런 21개를 같은 세기(150 Hz)로 자극합니다. 단맛 때와 비교해 보세요.',
+    w:'보라색 점 근처만 반짝이고 금방 멈추는지, 주둥이가 가만히 있는지 보세요.',
+    stims:()=>[{g:'bitter',rate:150,on:50,dur:1000}], until:1300, rewired:false },
+  { id:'mix', n:'실험 3', t:'단맛과 쓴맛을 섞으면', c:'#ff9a3c',
+    h:'달면서 쓴 음식이면 어떻게 될까?',
+    p:'두 맛의 세기를 직접 정해 보세요. 쓴맛을 세게 할수록 MN9가 얼마나 약해지는지 기록이 아래에 쌓입니다.',
+    w:'쓴맛 세기만 바꿔 여러 번 해 보면 MN9 막대가 점점 짧아지는지 확인할 수 있어요.',
+    controls:'mix', stims:()=>[{g:'sugar',rate:ctl.s,on:50,dur:1000},{g:'bitter',rate:ctl.b,on:50,dur:1000}], until:1150, rewired:false },
+  { id:'jo', n:'실험 4', t:'더듬이를 건드리면', c:'var(--jo)',
+    h:'더듬이에 먼지가 앉으면?',
+    p:'왼쪽 더듬이의 진동 감지 뉴런(존스턴 기관) 146개에 초당 220번 신호를 넣습니다. 더듬이를 닦게 하는 하행 뉴런 aDN1·aDN2가 깨어나는지 봅니다.',
+    w:'청록색 점에서 퍼진 신호가 aDN(주황 표시)에 닿으면 초파리가 앞다리로 더듬이를 닦아요. 계산이 많아 조금 느릴 수 있어요.',
+    stims:()=>[{g:'jo',rate:220,on:50,dur:800}], until:1000, rewired:false },
+  { id:'persist', n:'실험 5', t:'자극이 끝난 뒤', c:'#ff6fae',
+    h:'진짜 뇌는 여운이 남을까?',
+    p:'단맛 뉴런을 0.5초 동안 자극하고 끈 뒤, 활동이 얼마나 오래 남는지 잽니다. 같은 뉴런과 연결 개수를 그대로 둔 채 연결 상대만 무작위로 섞은 "가짜 뇌"와 비교해 보세요.',
+    w:'자극이 꺼진 순간(아래 그래프의 분홍 구간 끝) 뒤로 발화가 얼마나 이어지는지 보세요.',
+    controls:'persist', stims:()=>[{g:'sugar',rate:200,on:50,dur:500}], until:900, rewired:()=>ctl.rw },
+  { id:'free', n:'실험 6', t:'내 손으로 자극하기', c:'var(--you)',
+    h:'뇌 아무 곳이나 눌러 보세요',
+    p:'손가락으로 뇌를 누르면 그 자리에 있는 뉴런 40개에 0.4초 동안 신호가 들어갑니다. 끌면 뇌가 돌아가요.',
+    w:'어느 부분을 눌렀을 때 신호가 멀리 퍼지는지 찾아보세요. 시각엽, 중추 뇌, 아래쪽 식도하신경절(SEZ)을 비교해 보세요.',
+    free:true, rewired:false },
+];
+const ctl = { s:150, b:100, rw:false };
+
+/* ------------------------------------------------------------------ loading */
+async function getBytes(url, onp, expect) {
+  const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status);
+  const rd = r.body.getReader(); const parts = []; let got = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; onp && onp(got, expect); }
+  const b = new Uint8Array(got); let o = 0; for (const p of parts) { b.set(p, o); o += p.length; } return b;
+}
+const prog = {};
+function showProg() {
+  let g = 0, t = 0; for (const k in prog) { g += prog[k][0]; t += prog[k][1]; }
+  $('pfill').style.width = (100 * g / t).toFixed(1) + '%';
+  $('ptext').textContent = (g / 1e6).toFixed(1) + ' / ' + (t / 1e6).toFixed(1) + ' MB';
+}
+async function makeWorker() {
+  try { return new Worker(BASE + 'sim-worker.js'); }
+  catch (e) {
+    const src = await (await fetch(BASE + 'sim-worker.js')).text();
+    return new Worker(URL.createObjectURL(new Blob([src], {type:'text/javascript'})));
+  }
+}
+async function boot() {
+  M = JSON.parse(new TextDecoder().decode(await getBytes(BASE + 'data/model.json')));
+  N = M.manifest.N;
+  const s = M.manifest.sizes;
+  for (const k in s) prog[k] = [0, s[k]];
+  showProg();
+  worker = await makeWorker();
+  worker.onmessage = onWorker;
+  worker.onerror = e => { $('ptext').textContent = '시뮬레이터를 시작하지 못했어요: ' + (e.message || '알 수 없는 오류'); };
+  worker.postMessage({ cmd:'load', base: BASE, manifest: M.manifest });
+  const txt = new TextDecoder().decode(await getBytes(BASE + 'data/neurons.b64.txt', (g) => { prog['neurons.b64.txt'][0] = Math.min(g, s['neurons.b64.txt']); showProg(); }));
+  const bin = atob(txt.trim()); const nb = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) nb[i] = bin.charCodeAt(i);
+  const q = new Int16Array(nb.buffer, 0, N * 3);
+  pos = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) pos[i] = q[i] / 10;
+  cls = new Uint8Array(nb.buffer, N * 6, N);
+  lastSpike = new Float32Array(N).fill(-1e9);
+  mark = new Float32Array(N);
+  decoder.init();
+  initGL();
+  requestAnimationFrame(frame);
+}
+
+/* ------------------------------------------------------------------ worker messages */
+let frameQ = [], activeRecent = [], respSet = null, inputSet = new Set(), stimActive = false;
+let psth = [], counters = null;
+function onWorker(ev) {
+  const m = ev.data;
+  if (m.type === 'progress') { if (prog[m.label]) { prog[m.label][0] = m.got; showProg(); } else if (m.label === 'decode') $('ptext').textContent = '배선도를 펼치는 중…'; }
+  else if (m.type === 'ready') { ready = true; $('loader').hidden = true; selectExp(null); setIdle(); }
+  else if (m.type === 'error') { $('ptext').textContent = '오류: ' + m.msg; $('loader').hidden = false; }
+  else if (m.type === 'frames') {
+    if (m.gen !== gen) return;
+    for (let f = 0; f < m.t.length; f++) {
+      const t = m.t[f], a = m.offs[f], b = m.offs[f + 1];
+      let down = 0;
+      for (let k = a; k < b; k++) {
+        const i = m.spikes[k]; lastSpike[i] = t;
+        if (counters) counters.onSpike(i, t);
+        if (decoder.which.has(i)) decoder.spike(i, t);
+        if (!inputSet.has(i)) { down++; respSet.add(i); }
+      }
+      psth.push([t, b - a]);
+      if (counters) counters.onFrame(t, down);
+    }
+    simT = m.t[m.t.length - 1];
+    if (psth.length > 3000) psth.splice(0, psth.length - 3000);
+    if (!m.running && running) { running = false; finishRun(); }
+  } else if (m.type === 'reset') { /* nothing */ }
+}
+
+/* ------------------------------------------------------------------ running experiments */
+function groupIdx(g) { return g === 'sugar' ? M.sugar : g === 'bitter' ? M.bitter : g === 'jo' ? M.jo : g; }
+const MARK = { sugar:1, bitter:2, jo:3 };
+function resetBrain(rewired) {
+  gen++;
+  worker.postMessage({ cmd:'reset', gen, rewired: !!rewired, rewireSeed: 1 + Math.floor(Math.random() * 1000) });
+  lastSpike.fill(-1e9); simT = 0; psth = []; respSet = new Set(); inputSet = new Set(); running = false;
+  stimWin = []; decoder.reset();
+}
+let stimWin = [], gen = 0;
+function startRun(e) {
+  const rw = typeof e.rewired === 'function' ? e.rewired() : e.rewired;
+  resetBrain(rw);
+  const st = e.stims();
+  for (const s of st) {
+    if (!s.rate) continue;
+    const idx = groupIdx(s.g);
+    idx.forEach(i => inputSet.add(i));
+    worker.postMessage({ cmd:'stim', idx, rate:s.rate, at:s.on, dur:s.dur, name:s.g });
+    stimWin.push([s.on, s.on + s.dur, s.g]);
+  }
+  counters = makeCounters(e, st);
+  running = true; runInfo = { exp:e.id, rewired: rw };
+  worker.postMessage({ cmd:'run', speed: speedV, until: e.until });
+  renderDetail();
+}
+function makeCounters(e, st) {
+  const offT = Math.max(...st.map(s => s.on + s.dur));
+  const onT = Math.min(...st.map(s => s.on));
+  const groom = [...M.decoder.groom.left, ...M.decoder.groom.right];
+  const gset = new Set(groom);
+  return {
+    mn9: 0, groom: 0, lastDown: -1, offT, onT, groomByN: new Map(),
+    onSpike(i, t) {
+      if (i === M.mn9 && t > onT && t <= offT) this.mn9++;
+      if (gset.has(i) && t > onT && t <= offT) this.groomByN.set(i, (this.groomByN.get(i) || 0) + 1);
+    },
+    onFrame(t, down) { if (down > 0 && t > offT) this.lastDown = t; },
+  };
+}
+function finishRun() {
+  const e = EXPS.find(x => x.id === runInfo.exp); if (!e || !counters) return;
+  const c = counters, dur = (c.offT - c.onT) / 1000;
+  const r = { mn9: c.mn9 / dur, resp: respSet.size, persist: c.lastDown > 0 ? c.lastDown - c.offT : 0,
+    groom: Math.max(0, ...c.groomByN.values()) / dur };
+  runInfo.result = r;
+  if (e.id === 'mix') { hist.mix.unshift({ s: ctl.s, b: ctl.b, mn9: r.mn9 }); hist.mix.length = Math.min(hist.mix.length, 6); }
+  if (e.id === 'persist') { hist.persist.unshift({ rw: runInfo.rewired, ms: r.persist }); hist.persist.length = Math.min(hist.persist.length, 6); }
+  renderDetail();
+  if (attractMode) setTimeout(() => { if (attractMode) attractNext(); }, 2500);
+}
+
+/* ------------------------------------------------------------------ UI */
+function renderExps() {
+  $('exps').innerHTML = EXPS.map(e => `<button data-id="${e.id}" style="--c:${e.c}" class="${exp && exp.id === e.id ? 'on' : ''}"><i>${e.n}</i><b>${e.t}</b></button>`).join('');
+}
+$('exps').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) selectExp(EXPS.find(e => e.id === b.dataset.id)); });
+function selectExp(e) {
+  exp = e; renderExps();
+  for (let i = 0; i < N; i++) mark[i] = 0;
+  if (e && e.id !== 'free') {
+    const gs = e.id === 'mix' ? ['sugar', 'bitter'] : e.id === 'bitter' ? ['bitter'] : e.id === 'jo' ? ['jo'] : ['sugar'];
+    for (const g of gs) for (const i of groupIdx(g)) mark[i] = MARK[g];
+  }
+  markDirty = true;
+  if (running) worker.postMessage({ cmd:'pause' });
+  resetBrain(false); runInfo = null; counters = null;
+  if (e && e.free) { worker.postMessage({ cmd:'run', speed: speedV, until: null }); running = true; runInfo = { exp:'free', taps:[] }; }
+  $('hint').textContent = !e ? '오른쪽에서 실험을 고르세요. 화면을 끌면 뇌가 돌아갑니다.' : e.free ? '뇌를 눌러 자극해 보세요' : '';
+  document.documentElement.style.setProperty('--c', e ? e.c : 'var(--you)');
+  renderDetail();
+}
+const fmt = v => Math.round(v).toLocaleString('ko-KR');
+function renderDetail() {
+  const e = exp, d = $('detail');
+  if (!e) {
+    d.innerHTML = `<h2>무엇을 보고 있나요?</h2>
+      <p>점 하나하나가 초파리 뇌의 뉴런 하나입니다. 실제 위치에 찍었고, 뉴런이 신호를 내보내는(발화하는) 순간 밝게 빛납니다.</p>
+      <p class="watch" style="--c:var(--you)">신호는 연결을 따라 1.8 ms 뒤 다음 뉴런에 도착합니다. 받은 신호가 쌓여 문턱을 넘으면 그 뉴런도 발화해요. 이 규칙 하나로 뇌 전체가 움직입니다.</p>
+      <p>실험 1부터 차례로 해 보거나, 실험 6에서 뇌를 직접 눌러 보세요.</p>`;
+    return;
+  }
+  const busy = running && !e.free;
+  let html = `<h2>${e.h}</h2><p>${e.p}</p><p class="watch" style="--c:${e.c}">${e.w}</p>`;
+  if (e.controls === 'mix') html += `
+    <div class="ctl"><label>단맛 세기 <b id="lS">${ctl.s} Hz</b></label><input id="cS" type="range" min="0" max="200" step="50" value="${ctl.s}" style="--c:var(--sugar)"></div>
+    <div class="ctl"><label>쓴맛 세기 <b id="lB">${ctl.b} Hz</b></label><input id="cB" type="range" min="0" max="200" step="50" value="${ctl.b}" style="--c:var(--bitter)"></div>`;
+  if (e.controls === 'persist') html += `
+    <div class="seg ctl" id="cRW" style="--c:${e.c}"><button data-v="0" class="${ctl.rw ? '' : 'on'}">진짜 뇌</button><button data-v="1" class="${ctl.rw ? 'on' : ''}">무작위로 섞은 뇌</button></div>`;
+  if (!e.free) html += `<button class="go" id="go" style="--c:${e.c}" ${busy || (e.id === 'mix' && !ctl.s && !ctl.b) ? 'disabled' : ''}>${busy ? '실험 중…' : runInfo && runInfo.result ? '다시 해 보기' : '실험 시작'}</button>`;
+  const r = runInfo && runInfo.result;
+  if (r) html += resultHTML(e, r);
+  if (e.id === 'mix' && hist.mix.length) html += `<div class="hist">${hist.mix.map(h => `<div><span>단 ${h.s} · 쓴 ${h.b}</span><span class="bar" style="width:${Math.min(100, h.mn9 / 1.1)}%"></span><em>${h.mn9.toFixed(0)} Hz</em></div>`).join('')}</div>`;
+  if (e.id === 'persist' && hist.persist.length) html += `<div class="hist">${hist.persist.map(h => `<div><span>${h.rw ? '섞은 뇌' : '진짜 뇌'}</span><span class="bar" style="width:${Math.min(100, h.ms * 1.4)}%;background:${h.rw ? '#7d8597' : '#ff6fae'}"></span><em>${h.ms.toFixed(0)} ms</em></div>`).join('')}</div>`;
+  if (e.free && runInfo && runInfo.taps && runInfo.taps.length) html += `<div class="result"><p>최근에 누른 곳: <b>${runInfo.taps[0]}</b></p><p class="ref">지금까지 반응한 뉴런 ${fmt(respSet.size)}개</p></div>`;
+  d.innerHTML = html;
+  const go = $('go'); if (go) go.onclick = () => startRun(e);
+  const cS = $('cS'), cB = $('cB');
+  if (cS) { cS.oninput = () => { ctl.s = +cS.value; $('lS').textContent = ctl.s + ' Hz'; $('go').disabled = running || (!ctl.s && !ctl.b); };
+            cB.oninput = () => { ctl.b = +cB.value; $('lB').textContent = ctl.b + ' Hz'; $('go').disabled = running || (!ctl.s && !ctl.b); }; }
+  const rw = $('cRW'); if (rw) rw.onclick = ev => { const b = ev.target.closest('button'); if (!b || running) return; ctl.rw = b.dataset.v === '1'; renderDetail(); };
+}
+function resultHTML(e, r) {
+  const big = (v, u) => `<div class="big">${v} <small>${u}</small></div>`;
+  if (e.id === 'sugar') return `<div class="result">${big(r.mn9.toFixed(0), 'Hz · MN9 발화')}
+    <p>${r.mn9 > 20 ? '단맛 신호가 MN9까지 닿아 초파리가 주둥이를 뻗었어요.' : 'MN9가 거의 발화하지 않았어요.'} 반응한 뉴런은 ${fmt(r.resp)}개였어요.</p>
+    <p class="ref">레포의 검증 기록: 30번 모두 MN9 발화, 평균 83.6 Hz. 원 논문(Shiu 외 2024) 결과와 상관 r = 0.995.</p></div>`;
+  if (e.id === 'bitter') return `<div class="result">${big(fmt(r.resp), '개 뉴런 반응')}
+    <p>MN9는 ${r.mn9.toFixed(0)} Hz. 쓴맛 신호는 입력 근처 두 단계 안에서 멈추고 주둥이는 움직이지 않아요.</p>
+    <p class="ref">레포의 검증 기록: 단맛 422개, 쓴맛 62개 뉴런 반응. 쓴맛만으로는 MN9 0 Hz.</p></div>`;
+  if (e.id === 'mix') return `<div class="result">${big(r.mn9.toFixed(0), 'Hz · MN9 발화')}
+    <p>단맛 ${ctl.s} Hz에 쓴맛 ${ctl.b} Hz를 더했을 때의 결과예요. 쓴맛을 바꿔 가며 다시 해 보세요.</p>
+    <p class="ref">레포의 검증 기록: 쓴맛이 셀수록 MN9가 단계적으로 줄어요. 단맛 200 Hz에서 쓴맛 0 Hz일 때 92 Hz, 200 Hz일 때 9 Hz. 평균 절충 −45.6 Hz.</p></div>`;
+  if (e.id === 'jo') return `<div class="result">${big(r.groom.toFixed(0), 'Hz · aDN 발화')}
+    <p>${r.groom > 10 ? '더듬이 신호가 하행 뉴런 aDN까지 닿아 초파리가 앞다리로 더듬이를 닦았어요.' : 'aDN이 거의 깨어나지 않았어요.'} 반응한 뉴런은 ${fmt(r.resp)}개였어요.</p>
+    <p class="ref">레포의 기록(같은 자극, 5회 평균): aDN1 37.4 Hz, aDN2 37.8 Hz. 자극받은 쪽 뉴런만 반응해요.</p></div>`;
+  if (e.id === 'persist') return `<div class="result">${big(r.persist.toFixed(0), 'ms 동안 여운')}
+    <p>${runInfo.rewired ? '연결 상대를 무작위로 섞은 뇌' : '진짜 배선도의 뇌'}에서 자극을 끈 뒤 마지막 발화까지 걸린 시간이에요.${runInfo.rewired ? '' : ' 이제 "무작위로 섞은 뇌"로도 해 보세요.'}</p>
+    <p class="ref">레포의 검증 기록(10회씩): 진짜 뇌 평균 35 ms, 섞은 뇌 5.7 ms. 진짜 배선이 활동을 더 오래 붙잡아 둬요. 다만 이것은 배선 구조의 특징이지 기억이나 의식의 증거는 아니에요.</p></div>`;
+  return '';
+}
+$('speed').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  speedV = +b.dataset.s;
+  for (const x of $('speed').children) x.classList.toggle('on', x === b);
+  worker && worker.postMessage({ cmd:'speed', speed: speedV });
+});
+$('home').onclick = () => { selectExp(null); };
+
+/* ------------------------------------------------------------------ attract / idle */
+let idleTimer = null;
+const IDLE_MS = 120000;
+function setIdle() { clearTimeout(idleTimer); idleTimer = setTimeout(enterAttract, IDLE_MS); }
+function enterAttract() { attractMode = true; $('attract').hidden = false; attractI = 0; attractNext(); }
+let attractI = 0;
+function attractNext() {
+  const seq = ['sugar', 'jo', 'bitter'];
+  const e = EXPS.find(x => x.id === seq[attractI++ % seq.length]);
+  selectExp(e); startRun(e);
+}
+$('attract').addEventListener('pointerdown', ev => { ev.preventDefault(); attractMode = false; $('attract').hidden = true; selectExp(null); setIdle(); });
+for (const t of ['pointerdown', 'keydown', 'wheel']) window.addEventListener(t, () => { if (!attractMode) setIdle(); }, { passive: true });
+
+/* ------------------------------------------------------------------ body decoder (viz/embodied/body.py, simplified) */
+const decoder = {
+  // per-neuron exponentially filtered spike train (rate in Hz); channel value = max over its neurons
+  reset() { this.ch = { prob:{ tau:40, ids:null }, groom:{ tau:50 }, turn:{ tau:50 } }; this.st = new Map(); },
+  ids(k) { return k === 'prob' ? [M.mn9] : k === 'groom' ? [...M.decoder.groom.left, ...M.decoder.groom.right] : [...M.decoder.turn.left, ...M.decoder.turn.right]; },
+  init() { this.which = new Map(); for (const k of ['prob', 'groom', 'turn']) for (const i of this.ids(k)) this.which.set(i, k); },
+  spike(i, t) {
+    const k = this.which.get(i); if (!k) return;
+    const tau = this.ch[k].tau, s = this.st.get(i) || { r: 0, t: 0 };
+    s.r = s.r * Math.exp(-(t - s.t) / tau) + 1000 / tau; s.t = t; this.st.set(i, s);
+  },
+  value(k, now) {
+    let best = 0; const tau = this.ch[k].tau;
+    for (const [i, s] of this.st) if (this.which.get(i) === k) { const r = s.r * Math.exp(-Math.max(0, now - s.t) / tau); if (r > best) best = r; }
+    return best;
+  },
+};
+decoder.reset();
+function updateBody(wall) {
+  const p = decoder.value('prob', simT), g = decoder.value('groom', simT), tr = decoder.value('turn', simT);
+  const lp = Math.min(1, p / 80), lg = Math.min(1, g / 40), lt = Math.min(1, tr / 100);
+  $('mProb').style.width = (lp * 100) + '%'; $('vProb').textContent = p.toFixed(0) + ' Hz';
+  $('mGroom').style.width = (lg * 100) + '%'; $('vGroom').textContent = g.toFixed(0) + ' Hz';
+  $('mTurn').style.width = (lt * 100) + '%'; $('vTurn').textContent = tr.toFixed(0) + ' Hz';
+  // proboscis: swing down and extend
+  const L = 8 + lp * 22;
+  $('prob').setAttribute('transform', `rotate(${-lp * 18} 42 70)`);
+  $('probpath').setAttribute('d', `M42 70 L${42 - L * 0.35} ${70 + L}`);
+  $('probtip').setAttribute('cx', 42 - L * 0.35); $('probtip').setAttribute('cy', 70 + L);
+  // foreleg: lift to the antenna and sweep at 6 Hz
+  const sweep = lg > 0.05 ? Math.sin(wall / 1000 * 2 * Math.PI * 6) : 0;
+  const ang = lg * (95 + 18 * sweep);
+  $('foreleg').setAttribute('transform', `rotate(${ang} 60 72)`);
+  $('antenna').setAttribute('transform', lg > 0.05 ? `rotate(${4 * sweep} 38 38)` : '');
+  const tasting = stimWin.find(w => simT >= w[0] && simT < w[1] && (w[2] === 'sugar' || w[2] === 'bitter'));
+  const drop = $('drop'); drop.setAttribute('opacity', tasting ? 1 : 0);
+  if (tasting) drop.setAttribute('fill', tasting[2] === 'sugar' ? 'var(--sugar)' : 'var(--bitter)');
+}
+
+/* ------------------------------------------------------------------ WebGL point cloud */
+let gl, prog_, buf = {}, markDirty = true, cam = { th: 0.0, ph: 0.18, dist: 1150, auto: true, lastUser: 0 };
+const VS = `#version 300 es
+in vec3 aPos; in float aCls; in float aLast; in float aMark;
+uniform mat4 uM; uniform float uNow, uTau, uPx; uniform vec3 uCol[10]; uniform vec3 uMk[6];
+out vec3 vC; out float vS;
+void main(){
+  vec4 p = uM * vec4(aPos,1.0); gl_Position = p;
+  float dt = uNow - aLast; float f = dt >= 0.0 ? exp(-dt/uTau) : 0.0;
+  vec3 base = uCol[int(aCls)];
+  int mk = int(aMark + 0.5);
+  vec3 c = base * 0.12 + vec3(1.0,0.86,0.55) * f * 1.25;
+  float s = 1.0 + f * 2.2;
+  if (mk > 0) { c = uMk[mk] * (0.55 + 1.2 * f); s = 2.4 + f * 1.6; }
+  gl_PointSize = clamp(uPx * s * 1150.0 / p.w, 1.0, 26.0);
+  vC = c; vS = s;
+}`;
+const FS = `#version 300 es
+precision mediump float; in vec3 vC; in float vS; out vec4 o;
+void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d,d); if (r > 0.25) discard; o = vec4(vC * (1.0 - r * 3.2), 1.0); }`;
+function sh(t, s) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; }
+function hex(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+function initGL() {
+  const cv = $('gl');
+  gl = cv.getContext('webgl2', { antialias: false, premultipliedAlpha: false });
+  if (!gl) { $('hint').textContent = '이 브라우저는 WebGL2를 지원하지 않아 뇌 그림을 그릴 수 없어요.'; return; }
+  prog_ = gl.createProgram(); gl.attachShader(prog_, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog_, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog_);
+  gl.useProgram(prog_);
+  const mk = (name, data, size, usage) => {
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, usage || gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog_, name); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); return b;
+  };
+  buf.pos = mk('aPos', pos, 3);
+  buf.cls = mk('aCls', Float32Array.from(cls), 1);
+  buf.last = mk('aLast', lastSpike, 1, gl.DYNAMIC_DRAW);
+  buf.mark = mk('aMark', mark, 1, gl.DYNAMIC_DRAW);
+  const cols = M.super_colors.map(hex).flat();
+  gl.uniform3fv(gl.getUniformLocation(prog_, 'uCol'), cols);
+  gl.uniform3fv(gl.getUniformLocation(prog_, 'uMk'), [[0,0,0], hex('#ffc93c'), hex('#b18cff'), hex('#4fe3c8'), hex('#ff4d3d'), hex('#7cc4ff')].flat());
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST);
+  bindDrag(cv);
+}
+function persp(fov, a, n, f) { const t = 1 / Math.tan(fov / 2); return [t / a,0,0,0, 0,t,0,0, 0,0,(f + n) / (n - f),-1, 0,0,2 * f * n / (n - f),0]; }
+function mul(a, b) { const o = new Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) o[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return o; }
+function view() {
+  const { th, ph, dist } = cam;
+  const ex = dist * Math.cos(ph) * Math.sin(th), ey = dist * Math.sin(ph), ez = dist * Math.cos(ph) * Math.cos(th);
+  const f = [-ex, -ey, -ez]; const fl = Math.hypot(...f); f[0] /= fl; f[1] /= fl; f[2] /= fl;
+  let s = [f[1] * 0 - f[2] * 1, f[2] * 0 - f[0] * 0, f[0] * 1 - f[1] * 0]; const sl = Math.hypot(...s); s = s.map(x => x / sl);
+  const u = [s[1] * f[2] - s[2] * f[1], s[2] * f[0] - s[0] * f[2], s[0] * f[1] - s[1] * f[0]];
+  const e = [ex, ey, ez - 0];
+  return [s[0],u[0],-f[0],0, s[1],u[1],-f[1],0, s[2],u[2],-f[2],0,
+    -(s[0]*e[0]+s[1]*e[1]+s[2]*e[2]), -(u[0]*e[0]+u[1]*e[1]+u[2]*e[2]), (f[0]*e[0]+f[1]*e[1]+f[2]*e[2]), 1];
+}
+let MVP = null, cw = 1, ch = 1;
+function project(x, y, z) {
+  const m = MVP; const X = m[0]*x + m[4]*y + m[8]*z + m[12], Y = m[1]*x + m[5]*y + m[9]*z + m[13], W = m[3]*x + m[7]*y + m[11]*z + m[15];
+  return [(X / W * 0.5 + 0.5) * cw, (1 - (Y / W * 0.5 + 0.5)) * ch, W];
+}
+function bindDrag(cv) {
+  let down = null;
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); down = { x: e.clientX, y: e.clientY, th: cam.th, ph: cam.ph, moved: false }; cam.lastUser = performance.now(); });
+  cv.addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    if (Math.hypot(dx, dy) > 10) down.moved = true;
+    if (down.moved) { cam.th = down.th - dx * 0.006; cam.ph = Math.max(-1.2, Math.min(1.2, down.ph + dy * 0.004)); cam.lastUser = performance.now(); }
+  });
+  cv.addEventListener('pointerup', e => {
+    if (down && !down.moved && exp && exp.free && ready) tapStim(e);
+    down = null;
+  });
+  cv.addEventListener('pointercancel', () => { down = null; });
+  const rot = d => () => { cam.th += d; cam.lastUser = performance.now(); };
+  $('rotL').onclick = rot(-0.5); $('rotR').onclick = rot(0.5);
+}
+function tapStim(e) {
+  const r = $('gl').getBoundingClientRect(); const tx = e.clientX - r.left, ty = e.clientY - r.top;
+  // front-most neuron within 14 px of the finger, then the 40 neurons nearest to it in 3D
+  let best = -1, bw = Infinity;
+  for (let i = 0; i < N; i++) {
+    const p = project(pos[3*i], pos[3*i+1], pos[3*i+2]);
+    if (Math.abs(p[0] - tx) < 14 && Math.abs(p[1] - ty) < 14 && p[2] < bw) { bw = p[2]; best = i; }
+  }
+  if (best < 0) { $('hint').textContent = '뉴런이 있는 곳을 눌러 주세요'; return; }
+  const bx = pos[3*best], by = pos[3*best+1], bz = pos[3*best+2];
+  const d = []; for (let i = 0; i < N; i++) { const dx = pos[3*i]-bx, dy = pos[3*i+1]-by, dz = pos[3*i+2]-bz; const q = dx*dx+dy*dy+dz*dz; if (q < 900) d.push([q, i]); }
+  d.sort((a, b) => a[0] - b[0]);
+  const idx = d.slice(0, 40).map(x => x[1]);
+  idx.forEach(i => { mark[i] = 5; inputSet.add(i); }); markDirty = true;
+  worker.postMessage({ cmd:'stim', idx, rate: 200, dur: 400, name:'tap' });
+  stimWin.push([simT, simT + 400, 'tap']);
+  const counts = {}; idx.forEach(i => { const k = M.super_classes[cls[i]]; counts[k] = (counts[k] || 0) + 1; });
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+  runInfo.taps.unshift(KO_CLASS[top] || top);
+  $('hint').textContent = '';
+  renderDetail();
+  const g0 = gen; setTimeout(() => { if (g0 !== gen) return; idx.forEach(i => { if (mark[i] === 5) mark[i] = 0; }); markDirty = true; }, 2500);
+}
+
+/* ------------------------------------------------------------------ per-frame */
+let lastWall = performance.now(), lastPanel = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dtw = now - lastWall; lastWall = now;
+  if (!gl) return;
+  const cv = $('gl'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cw = cv.clientWidth; ch = cv.clientHeight;
+  if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); }
+  if (now - cam.lastUser > 5000 && !matchMedia('(prefers-reduced-motion: reduce)').matches) cam.th += dtw * 0.00008;
+  const aspect = cw / ch;
+  cam.dist = aspect < 1 ? 1150 / Math.max(aspect, 0.55) : 1150;
+  MVP = mul(persp(0.62, aspect, 50, 5000), view());
+  gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(prog_);
+  gl.uniformMatrix4fv(gl.getUniformLocation(prog_, 'uM'), false, new Float32Array(MVP));
+  gl.uniform1f(gl.getUniformLocation(prog_, 'uNow'), simT);
+  gl.uniform1f(gl.getUniformLocation(prog_, 'uTau'), 12 + 30 * Math.min(1, speedV));
+  gl.uniform1f(gl.getUniformLocation(prog_, 'uPx'), dpr * Math.max(0.8, Math.min(cw, ch * 1.6) / 1300) * 1.25);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf.last); gl.bufferSubData(gl.ARRAY_BUFFER, 0, lastSpike);
+  if (markDirty) { gl.bindBuffer(gl.ARRAY_BUFFER, buf.mark); gl.bufferSubData(gl.ARRAY_BUFFER, 0, mark); markDirty = false; }
+  gl.drawArrays(gl.POINTS, 0, N);
+  updateBody(now);
+  drawLabels();
+  drawPSTH();
+  if (now - lastPanel > 150) { lastPanel = now; updateStats(); }
+}
+const LAB = () => {
+  const L = [];
+  if (!exp) return L;
+  const add = (t, idx, col) => L.push({ t, idx: Array.isArray(idx) ? idx : [idx], col });
+  if (['sugar', 'mix', 'persist'].includes(exp.id)) add('단맛 뉴런', M.sugar, 'var(--sugar)');
+  if (['bitter', 'mix'].includes(exp.id)) add('쓴맛 뉴런', M.bitter, 'var(--bitter)');
+  if (exp.id === 'jo') { add('더듬이 뉴런', M.jo, 'var(--jo)'); add('aDN1·aDN2', M.decoder.groom.right, '#fb923c'); }
+  if (['sugar', 'bitter', 'mix', 'persist'].includes(exp.id)) add('MN9 · 주둥이', M.mn9, 'var(--mn9)');
+  return L;
+};
+let labCache = { key: '', html: '' };
+function drawLabels() {
+  const L = LAB(); const el = $('labels');
+  const parts = L.map(l => {
+    let x = 0, y = 0, z = 0; for (const i of l.idx) { x += pos[3*i]; y += pos[3*i+1]; z += pos[3*i+2]; }
+    const n = l.idx.length; const p = project(x / n, y / n, z / n);
+    return `<div class="tag" style="left:${p[0].toFixed(0)}px;top:${p[1].toFixed(0)}px;background:${l.col}">${l.t}</div>`;
+  });
+  const h = parts.join(''); if (h !== labCache.html) { el.innerHTML = h; labCache.html = h; }
+}
+function drawPSTH() {
+  const c = $('psth'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = c.clientWidth, H = c.clientHeight; if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+  const span = exp && !exp.free && exp.until ? exp.until : 1500;
+  const t0 = exp && !exp.free ? 0 : Math.max(0, simT - span);
+  const sx = t => (t - t0) / span * W;
+  for (const w of stimWin) {
+    const a = sx(w[0]), b = sx(Math.min(w[1], simT)); if (b < 0 || a > W) continue;
+    x.fillStyle = w[2] === 'bitter' ? '#b18cff33' : w[2] === 'jo' ? '#4fe3c833' : w[2] === 'tap' ? '#7cc4ff33' : exp && exp.id === 'persist' ? '#ff6fae33' : '#ffc93c33';
+    x.fillRect(Math.max(0, a), 0, Math.min(W, b) - Math.max(0, a), H);
+  }
+  let mx = 20; for (const p of psth) if (p[0] >= t0 && p[1] > mx) mx = p[1];
+  x.fillStyle = '#ffe3a8';
+  for (const p of psth) { if (p[0] < t0) continue; const h = Math.min(H, p[1] / mx * H); x.fillRect(sx(p[0]), H - h, Math.max(1, W / span), h); }
+  x.fillStyle = '#9aa4b5'; x.font = '12px "IBM Plex Sans KR", sans-serif'; x.textAlign = 'right'; x.fillText('최대 ' + mx + '개/ms', W, 12);
+}
+function updateStats() {
+  $('sTime').textContent = fmt(simT) + ' ms';
+  let a = 0; const t = simT; for (let i = psth.length - 1; i >= 0 && psth[i][0] > t - 5; i--) a += psth[i][1];
+  $('sActive').textContent = fmt(a);
+  $('sTotal').textContent = fmt(respSet ? respSet.size : 0);
+  const on = stimWin.find(w => simT >= w[0] && simT < w[1]);
+  const chip = $('stimchip');
+  const name = { sugar:'단맛 자극 중', bitter:'쓴맛 자극 중', jo:'더듬이 자극 중', tap:'손가락 자극 중' };
+  const anyOn = stimWin.filter(w => simT >= w[0] && simT < w[1]).map(w => name[w[2]]);
+  chip.textContent = anyOn.length ? [...new Set(anyOn)].join(' · ') : (running && exp && !exp.free ? '자극 꺼짐' : '자극 없음');
+  chip.classList.toggle('on', !!on);
+  if (exp && exp.free && runInfo && runInfo.taps && runInfo.taps.length) { const r = document.querySelector('#detail .ref'); if (r) r.textContent = `지금까지 반응한 뉴런 ${fmt(respSet.size)}개`; }
+}
+
+renderExps();
+renderDetail();
+boot().catch(e => { $('ptext').textContent = '불러오지 못했어요: ' + e.message; });
+}
+</script>
+</body>
+</html>
